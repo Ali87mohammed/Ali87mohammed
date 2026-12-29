@@ -1,0 +1,29 @@
+<div class="intro"><h1>Gigs and tradespeople</h1><p class="muted">Short piece-work jobs for carpenters, plumbers, welders, electricians and other trades. Browse for free. Phone numbers stay private until a tradesperson says YES to an introduction.</p></div>
+<div class="row">
+  <a class="btn primary" href="/gigs/new">Post a gig</a>
+  <% if (user && user.role === 'trade') { %><a class="btn" href="/trade">My profile</a><% } else if (!user) { %><a class="btn" href="/signup?role=trade">I am a tradesperson</a><% } %>
+  <% if (user && user.role !== 'admin') { %><a class="btn" href="/gigs/mine">My gigs</a><a class="btn" href="/introductions">My introductions</a><% } %>
+</div>
+<div class="tabs" role="navigation" aria-label="Gigs or tradespeople">
+  <a href="/gigs"<%- tab === 'gigs' ? ' aria-current="page"' : '' %>>Gigs wanted</a>
+  <a href="/gigs?tab=people"<%- tab === 'people' ? ' aria-current="page"' : '' %>>Tradespeople</a>
+</div>
+<% if (tab === 'people') { %>
+  <%- include('../partials/trade-find', { trade, province }) %>
+  <form method="get" action="/gigs" class="row" role="search"><input type="hidden" name="tab" value="people"><% if (trade) { %><input type="hidden" name="trade" value="<%= trade %>"><% } %><% if (province) { %><input type="hidden" name="province" value="<%= province %>"><% } %>
+    <input type="search" name="q" value="<%= q %>" placeholder="Search a name or town" aria-label="Search tradespeople"><button class="btn" type="submit">Search</button></form>
+  <p class="small muted">Phone numbers are private. Open a profile and ask for an introduction. <%= siteName %> checks the request, then the tradesperson says YES before any number is shared.</p>
+  <p class="muted" role="status"><%= people.length %> <%= people.length === 1 ? 'tradesperson' : 'tradespeople' %><%= trade ? ' · ' + trade : '' %><%= province ? ' · ' + province : '' %></p>
+  <% if (people.length) { %><div class="list"><% people.forEach(function (p) { %><%- include('../partials/trade-card', { p }) %><% }); %></div>
+  <% } else { %><div class="card empty">No tradespeople match yet. Try another trade or province. <a href="/gigs/new">Post a gig</a> and tradespeople will send you quotes.</div><% } %>
+<% } else { %>
+  <form method="get" action="/gigs" class="filters three" role="search">
+    <label class="f">Trade<select name="trade" data-autosubmit aria-label="Trade"><option value="">All trades</option><% C.TRADES.forEach(function (t) { %><option<%= trade === t ? ' selected' : '' %>><%= t %></option><% }); %></select></label>
+    <label class="f">Province<select name="province" data-autosubmit aria-label="Province"><option value="">All provinces</option><% C.PROVINCES.forEach(function (x) { %><option<%= province === x ? ' selected' : '' %>><%= x %></option><% }); %></select></label>
+    <label class="f">Search<input type="search" name="q" value="<%= q %>" placeholder="Job or town" aria-label="Search gigs"></label>
+    <button class="btn primary" type="submit">Search</button>
+  </form>
+  <p class="muted" role="status"><%= gigs.length %> <%= gigs.length === 1 ? 'gig' : 'gigs' %><%= trade ? ' · ' + trade : '' %><%= province ? ' · ' + province : '' %></p>
+  <% if (gigs.length) { %><div class="list"><% gigs.forEach(function (g) { %><%- include('../partials/gig-card', { g }) %><% }); %></div>
+  <% } else { %><div class="card empty">No gigs match these filters. Try another trade or province, or post your own gig.</div><% } %>
+<% } %>

@@ -1,0 +1,16 @@
+<div class="form-narrow card stack">
+  <% if (done) { %>
+    <h1>Request sent</h1>
+    <p>If an account matches, an admin will check that it is you and send you a temporary password. This is usually done within a working day. You will choose your own password when you log in with it.</p>
+    <p class="small muted">You can speed this up by contacting <%= process.env.SUPPORT_EMAIL || 'support' %> from the email address or phone on the account.</p>
+    <a class="btn" href="/login">Back to log in</a>
+  <% } else { %>
+    <h1>Forgot your password</h1>
+    <p class="muted">Enter the email or phone number on your account. An admin checks that it is you, then sends you a temporary password.</p>
+    <% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/forgot" class="stack"><%- include('partials/csrf') %>
+      <label class="f">Email or phone number<input type="text" name="ident" required autocomplete="username"></label>
+      <button class="btn primary" type="submit">Send request</button>
+    </form>
+  <% } %>
+</div>

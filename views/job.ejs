@@ -1,0 +1,79 @@
+<% const feat = U.isFeatured(job.featured_until); const reqs = U.lines(job.requirements); %>
+<a href="/jobs" class="small">All jobs</a>
+<div class="detail">
+  <div class="stack">
+    <div class="stack">
+      <div class="row-sm">
+        <% if (feat) { %><span class="pill copper">Featured</span><% } %>
+        <% if (job.entry_level) { %><span class="pill plain">Entry level</span><% } %>
+        <span class="pill plain"><%= job.category %></span>
+        <% if (job.status !== 'live') { %><span class="pill warn"><%= job.status === 'pending' ? 'Waiting for review' : job.status === 'closed' ? 'Closed' : job.status %></span><% } %>
+      </div>
+      <h1><%= job.title %></h1>
+      <p><%- include('partials/empname', { name: job.employer_name, verified: job.employer_verified }) %> <span class="muted">in <%= job.employer_town || job.town %></span></p>
+      <div class="row-sm"><% if (job.employer_tpin === 'checked') { %><span class="pill">TPIN checked</span><% } %><% if (replyDays) { %><span class="pill plain">Usually replies within <%= replyDays %> day<%= replyDays === 1 ? '' : 's' %></span><% } else { %><span class="small muted">Reply time appears after 3 applications are answered</span><% } %></div>
+    </div>
+    <div class="card facts">
+      <div><span>Location</span><%= job.town %>, <%= job.province %></div>
+      <div><span>Type</span><%= job.job_type %></div>
+      <div><span>Salary</span><%= U.salaryText(job) %></div>
+      <div><span>Openings</span><%= job.openings %></div>
+      <div><span>Closing date</span><%= U.dateFmt(job.closes_on) %></div>
+    </div>
+    <div class="card stack">
+      <h2>About the role</h2><p class="pre"><%= job.description %></p>
+      <% if (reqs.length) { %><h3>What they ask for</h3><ul class="plain"><% reqs.forEach(function (r) { %><li><%= r %></li><% }); %></ul><% } %>
+      <% if (job.employer_description) { %><h3>About <%= job.employer_name %></h3><p class="pre"><%= job.employer_description %></p><% } %>
+    </div>
+    <p class="small muted">Genuine employers never ask you to pay to apply, interview or start work. If a listing asks for money, report it.</p>
+  </div>
+
+  <aside class="side card stack">
+    <h3>How to apply</h3>
+    <% if (expired) { %>
+      <p class="muted">This job is not open for applications.</p>
+    <% } else if (mine) { %>
+      <p class="muted">This is your listing.</p><a class="btn primary" href="/employer/jobs/<%= job.id %>/applicants">View applicants</a>
+    <% } else { %>
+      <% if (job.apply_on_site) { %>
+        <% if (application) { %>
+          <span class="pill">Applied: <%= application.status === 'New' ? 'Sent' : application.status %></span><a class="btn" href="/account/applications">See my applications</a>
+        <% } else if (user && user.role === 'seeker') { %>
+          <form method="post" action="/account/apply/<%= job.id %>" class="stack"><%- include('partials/csrf') %>
+            <label class="f">Short message <span class="hint">optional</span><textarea name="note" maxlength="600"></textarea></label>
+            <button class="btn primary" type="submit">Apply on <%= siteName %></button>
+            <p class="small muted">Your profile and CV are sent with one tap.</p>
+          </form>
+        <% } else if (!user) { %>
+          <a class="btn primary" href="/apply/<%= job.id %>">Apply on <%= siteName %></a>
+          <p class="small muted">You will be asked to sign up or log in first. If you already have an account, one tap sends your profile and CV.</p>
+        <% } else { %><p class="small muted">Switch to a job seeker account to apply on the site.</p><% } %>
+      <% } %>
+      <% if (job.apply_email) { %>
+        <button class="btn" type="button" data-toggle="email-panel" aria-expanded="false" aria-controls="email-panel">Apply by email</button>
+        <div id="email-panel" class="stack hidden">
+          <p class="small muted">Send your CV to this address and use this subject so the employer can find it.</p>
+          <div class="copybox"><span><%= job.apply_email %></span><button class="btn small" type="button" data-copy="<%= job.apply_email %>">Copy</button></div>
+          <div class="copybox"><span>Application: <%= job.title %></span><button class="btn small" type="button" data-copy="Application: <%= job.title %>">Copy</button></div>
+          <a class="small" href="mailto:<%= job.apply_email %>?subject=<%= encodeURIComponent('Application: ' + job.title) %>">Open my email app</a>
+        </div>
+      <% } %>
+      <% if (job.apply_link) { %><a class="btn" href="<%= job.apply_link %>" target="_blank" rel="noopener noreferrer">Apply on the employer's site</a><% } %>
+    <% } %>
+    <div class="row-sm">
+      <% if (user && user.role === 'seeker') { %>
+        <form method="post" action="/account/save/<%= job.id %>" class="inline"><%- include('partials/csrf') %><button class="btn small" type="submit"><%= saved ? 'Saved' : 'Save job' %></button></form>
+      <% } %>
+      <a class="btn small" href="https://wa.me/?text=<%= encodeURIComponent(job.title + ' at ' + job.employer_name + ' on ' + siteName + ' ' + shareUrl) %>" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+    </div>
+    <% if (job.status === 'live') { %>
+    <details><summary class="small">Report this job</summary>
+      <form method="post" action="/jobs/<%= job.id %>/report" class="stack"><%- include('partials/csrf') %>
+        <label class="f">What is wrong?<select name="reason"><% C.REPORT_REASONS.forEach(function (r) { %><option><%= r %></option><% }); %></select></label>
+        <label class="f">Details <span class="hint">optional</span><textarea name="details" maxlength="300"></textarea></label>
+        <button class="btn small" type="submit">Send report</button>
+      </form>
+    </details>
+    <% } %>
+  </aside>
+</div>

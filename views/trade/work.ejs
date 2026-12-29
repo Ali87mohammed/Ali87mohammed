@@ -1,0 +1,14 @@
+<%- include('_tabs') %>
+<p class="muted">Show the jobs you have done. Anyone can see these without signing in. Add a photo of each finished job.</p>
+<% if (work.length) { %><div class="list"><% work.forEach(function (w) { %>
+  <div class="card row between"><div class="grow"><strong><%= w.title %></strong><div class="small muted"><%= w.town %><%= w.year ? ' · ' + w.year : '' %><%= w.has_photo ? ' · Photo added' : '' %></div></div>
+    <form method="post" action="/trade/work/<%= w.id %>/delete" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Remove</button></form></div>
+<% }); %></div><% } %>
+<form method="post" action="/trade/work" enctype="multipart/form-data" class="card stack"><%- include('../partials/csrf') %>
+  <h3>Add a job</h3>
+  <label class="f">Job title<input type="text" name="title" maxlength="80" placeholder="Kitchen cupboards, Chilanga" required></label>
+  <label class="f">What you did<textarea name="description" maxlength="300"></textarea></label>
+  <div class="filters"><label class="f">Town<input type="text" name="town" maxlength="60"></label><label class="f">Year<select name="year"><% for (let i = 0; i < 6; i++) { %><option><%= thisYear - i %></option><% } %></select></label></div>
+  <label class="f">Photo of the finished job <span class="hint">JPG, PNG or WebP, up to 3 MB</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <div><button class="btn primary" type="submit">Add to my profile</button></div>
+</form>

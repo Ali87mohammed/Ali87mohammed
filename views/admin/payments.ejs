@@ -1,0 +1,20 @@
+<h1>Payments</h1>
+<h2>To confirm</h2>
+<p class="small muted">Check the transaction number against the mobile money statement before you confirm.</p>
+<% if (pending.length) { %><div class="list">
+  <% pending.forEach(function (p) { %>
+  <div class="card stack">
+    <div class="row between"><h3><%= U.money(p.amount_zmw) %> · <%= p.purpose === 'plan' ? p.plan_name + ' plan' : p.purpose === 'feature_job' ? 'Feature: ' + p.job_title : p.purpose === 'candidate_pack' ? U.packText(p) : 'Profile boost' %></h3><span class="pill warn">Pending</span></div>
+    <div class="small">From <strong><%= p.full_name %></strong> (<%= p.email || U.phoneShow(p.phone) %>) · <%= p.method %> · Transaction <strong><%= p.provider_ref %></strong> · Reference <%= p.reference %> · <%= U.dateFmt(p.created_at) %></div>
+    <div class="row-sm">
+      <form method="post" action="/admin/payments/<%= p.id %>/confirm" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Confirm and activate</button></form>
+      <form method="post" action="/admin/payments/<%= p.id %>/reject" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Reject</button></form>
+    </div>
+  </div>
+  <% }); %></div>
+<% } else { %><div class="card empty">No payments waiting.</div><% } %>
+<% if (awaiting.length) { %><h2>Started, no transaction number yet</h2>
+  <div class="list"><% awaiting.forEach(function (p) { %><div class="card small"><%= U.money(p.amount_zmw) %> · <%= p.full_name %> · <%= p.reference %> · <%= U.dateFmt(p.created_at) %></div><% }); %></div><% } %>
+<h2>Recent</h2>
+<% if (recent.length) { %><div class="list"><% recent.forEach(function (p) { %><div class="card small row between"><span><%= U.money(p.amount_zmw) %> · <%= p.full_name %> · <%= p.purpose %> · <%= p.reference %></span><span class="pill<%= p.status === 'confirmed' ? '' : ' bad' %>"><%= p.status %></span></div><% }); %></div>
+<% } else { %><div class="card empty">Nothing yet.</div><% } %>

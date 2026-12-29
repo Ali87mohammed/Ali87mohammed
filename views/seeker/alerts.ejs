@@ -1,0 +1,19 @@
+<%- include('_tabs') %>
+<form method="post" action="/account/alerts" class="card stack"><%- include('../partials/csrf') %>
+  <h3>New job alert</h3>
+  <div class="filters two">
+    <label class="f">Category<select name="category"><option value="">Any category</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"><%= c.name %></option><% }); %></select></label>
+    <label class="f">Province<select name="province"><option value="">Anywhere in Zambia</option><% C.PROVINCES.forEach(function (p) { %><option><%= p %></option><% }); %></select></label>
+  </div>
+  <fieldset><legend>Send alerts by</legend><div class="seg">
+    <label><input type="checkbox" name="channels" value="SMS" checked>SMS</label><label><input type="checkbox" name="channels" value="WhatsApp">WhatsApp</label><label><input type="checkbox" name="channels" value="Email">Email</label></div></fieldset>
+  <div><button class="btn primary" type="submit">Create alert</button></div>
+  <p class="small muted">Your alert preferences are saved now. Sending alerts needs an SMS, WhatsApp or email service connected to the site, so messages start once the owner switches that on.</p>
+</form>
+<div class="list">
+  <% alerts.forEach(function (a) { %>
+    <div class="card row between"><div><strong><%= a.category || 'Any category' %></strong> in <%= a.province || 'all provinces' %><div class="small muted">By <%= a.channels.join(', ') %></div></div>
+      <form method="post" action="/account/alerts/<%= a.id %>/delete" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Delete</button></form></div>
+  <% }); %>
+  <% if (!alerts.length) { %><div class="card empty">No alerts yet.</div><% } %>
+</div>

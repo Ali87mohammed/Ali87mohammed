@@ -1,0 +1,16 @@
+<a class="small" href="/employer">Back to dashboard</a>
+<h1>Company profile</h1>
+<form method="post" action="/employer/company" class="card stack form-wide"><%- include('../partials/csrf') %>
+  <label class="f">Company or organisation name<input type="text" name="name" value="<%= employer.name %>" required maxlength="120"></label>
+  <label class="f">About your organisation <span class="hint">shown on your job pages</span><textarea name="description" maxlength="1000"><%= employer.description %></textarea></label>
+  <div class="filters two">
+    <label class="f">Town<input type="text" name="town" value="<%= employer.town %>" maxlength="60"></label>
+    <label class="f">Province<select name="province"><option value="">Choose</option><% PROVINCES.forEach(function (p) { %><option<%= employer.province === p ? ' selected' : '' %>><%= p %></option><% }); %></select></label>
+  </div>
+  <div class="filters two">
+    <label class="f">Website <span class="hint">optional</span><input type="url" name="website" value="<%= employer.website %>" placeholder="https://"></label>
+    <label class="f">Registration number <span class="hint">helps us verify you faster</span><input type="text" name="registration_number" value="<%= employer.registration_number %>" maxlength="40"></label>
+  </div>
+  <label class="f">TPIN <span class="hint">10 digits from your ZRA certificate. Needed before you post. An admin checks it.</span><input type="text" name="tpin" value="<%= employer.tpin %>" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="1000000000"><% if (employer.tpin) { %><span class="small"><span class="pill<%= employer.tpin_status === 'checked' ? '' : employer.tpin_status === 'rejected' ? ' bad' : ' warn' %>"><%= employer.tpin_status === 'checked' ? 'Checked' : employer.tpin_status === 'rejected' ? 'Rejected' : 'Waiting for check' %></span></span><% } %></label>
+  <div><button class="btn primary" type="submit">Save</button></div>
+</form>

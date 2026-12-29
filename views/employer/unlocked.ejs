@@ -1,0 +1,8 @@
+<a class="small" href="/employer/candidates">Back to candidates</a>
+<h1><%= cand.full_name %></h1>
+<p class="muted"><%= cand.profession || 'Profession not stated' %><%= cand.years_experience === null ? '' : ' · ' + (cand.years_experience === 0 ? 'under 1 year' : cand.years_experience + (cand.years_experience === 1 ? ' year' : ' years')) + ' of experience' %></p>
+<div class="card stack-sm"><strong>Contact</strong>
+  <div><%= cand.phone ? U.phoneShow(cand.phone) : '' %><%= cand.phone && cand.email ? ' · ' : '' %><%= cand.email || '' %></div>
+  <p class="small muted">Use these details only to talk about work. Be honest about the role and never ask a job seeker for money.</p></div>
+<%- include('../partials/cv', { name: cand.full_name, headline: cand.headline, town: cand.town, stage: cand.stage, course: cand.course, graduation: cand.graduation, template: cand.cv_template, contact: [U.phoneShow(cand.phone), cand.email].filter(Boolean).join(' · '), skills, experience, education }) %>
+<% if (cand.cv_file_name) { %><div><a class="btn" href="/employer/candidates/<%= cand.id %>/cv">Download uploaded CV file</a></div><% } %>

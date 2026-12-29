@@ -1,0 +1,24 @@
+<a class="small" href="<%= user.role === 'employer' ? '/employer' : '/account/profile' %>">Back</a>
+<div class="form-narrow card stack">
+  <h1>Pay with mobile money</h1>
+  <p><strong><%= what %></strong></p>
+  <div class="price"><%= U.money(pay.amount_zmw) %></div>
+  <% if (pay.status === 'confirmed') { %>
+    <p class="flash">This payment is confirmed and active.</p>
+  <% } else if (pay.status === 'rejected') { %>
+    <p class="flash warn">We could not match this payment. Contact us if you think this is a mistake.</p>
+  <% } else { %>
+    <ol class="plain">
+      <li>Send <strong><%= U.money(pay.amount_zmw) %></strong> by mobile money to <strong><%= payee.name %></strong>:
+        <ul class="plain"><li>MTN Mobile Money: <strong><%= payee.mtn %></strong></li><li>Airtel Money: <strong><%= payee.airtel %></strong></li></ul></li>
+      <li>Use this reference if the payment screen asks for one: <span class="copybox"><span><%= pay.reference %></span><button class="btn small" type="button" data-copy="<%= pay.reference %>">Copy</button></span></li>
+      <li>Type the transaction number from the confirmation message below.</li>
+    </ol>
+    <% if (pay.provider_ref) { %><p class="flash">Waiting for us to confirm transaction <strong><%= pay.provider_ref %></strong> (<%= pay.method %>). You can correct it below if it was wrong.</p><% } %>
+    <form method="post" action="/pay/<%= pay.id %>" class="stack"><%- include('partials/csrf') %>
+      <fieldset><legend>I paid with</legend><div class="seg"><label><input type="radio" name="method" value="MTN" checked>MTN</label><label><input type="radio" name="method" value="Airtel">Airtel</label></div></fieldset>
+      <label class="f">Transaction number<input type="text" name="provider_ref" value="<%= pay.provider_ref %>" required maxlength="40"></label>
+      <button class="btn primary" type="submit">I have paid</button>
+    </form>
+  <% } %>
+</div>

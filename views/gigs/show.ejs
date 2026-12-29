@@ -1,0 +1,42 @@
+<a class="small" href="/gigs">All gigs</a>
+<div class="row between start"><h1><%= g.title %></h1><span class="pill<%= g.status === 'open' ? '' : ' plain' %>"><%= g.status === 'open' ? 'Open' : g.status === 'taken' ? 'Taken' : g.status === 'removed' ? 'Removed' : 'Closed' %></span></div>
+<div class="meta small muted"><span><strong><%= g.trade %></strong></span><span><%= g.town %>, <%= g.province %></span><span>Needed by <%= U.dateFmt(g.needed_on) %></span><span><%= U.agoText(g.created_at) %></span></div>
+<div class="card stack">
+  <div class="row between"><div><div class="small muted">Budget</div><strong><%= g.budget_zmw ? U.money(g.budget_zmw) : 'Open to quotes' %></strong></div><div><div class="small muted">Posted by</div><strong><%= g.full_name %></strong></div></div>
+  <p class="pre"><%= g.description %></p>
+</div>
+<% if (!user) { %>
+  <div class="card stack"><h3>Contact number</h3><p class="muted">Sign in to see the phone number for this gig and to send a quote.</p><div class="row"><a class="btn primary" href="/login?next=1">Log in</a><a class="btn" href="/signup?role=trade">Sign up</a></div></div>
+<% } else { %>
+  <div class="card stack"><h3>Contact</h3><div class="row between"><strong><%= U.phoneShow(g.phone) %></strong><button class="btn small" type="button" data-copy="<%= U.phoneShow(g.phone) %>">Copy</button></div><div class="small muted">Call or message before you travel. Agree the price first.</div></div>
+<% } %>
+<% if (mine) { %>
+  <section class="stack">
+    <div class="row between"><h2>Quotes (<%= quotes.length %>)</h2>
+      <% if (g.status === 'open') { %><form method="post" action="/gigs/<%= g.id %>/close" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Close gig</button></form>
+      <% } else if (g.status === 'taken' || g.status === 'closed') { %><form method="post" action="/gigs/<%= g.id %>/reopen" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Reopen</button></form><% } %></div>
+    <% if (quotes.length) { %><div class="list"><% quotes.forEach(function (q) { %>
+      <div class="card stack"><div class="row between"><div><a href="/trades/<%= q.trade_id %>"><strong><%= q.full_name %></strong></a><div class="small muted"><%= q.trades.join(', ') %> · <%= q.town %></div></div><div><strong><%= U.money(q.price_zmw) %></strong><div class="small muted"><%= U.dateFmt(q.created_at) %></div></div></div>
+        <% if (q.note) { %><p class="small"><%= q.note %></p><% } %>
+        <div class="row between"><span class="small"><%= q.status === 'hired' ? U.phoneShow(q.phone) : 'Number shared once you hire' %></span>
+          <% if (q.status === 'hired') { %><span class="pill">Hired</span><% } else if (q.status === 'not_chosen') { %><span class="pill plain">Not chosen</span>
+          <% } else if (g.status === 'open') { %><form method="post" action="/gigs/<%= g.id %>/hire/<%= q.id %>" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Hire</button></form><% } %></div></div>
+    <% }); %></div><% } else { %><div class="card empty">No quotes yet. Tradespeople in <%= g.province %> can see your gig.</div><% } %>
+  </section>
+<% } else if (user && user.role === 'trade') { %>
+  <% if (myQuote) { %>
+    <div class="card stack"><div class="row between"><h3>Your quote</h3><span class="pill<%= myQuote.status === 'hired' ? '' : myQuote.status === 'sent' ? ' warn' : ' plain' %>"><%= myQuote.status === 'sent' ? 'Waiting for reply' : myQuote.status === 'hired' ? 'Hired' : 'Not chosen' %></span></div>
+      <div><strong><%= U.money(myQuote.price_zmw) %></strong><% if (myQuote.note) { %><p class="small"><%= myQuote.note %></p><% } %></div>
+      <% if (myQuote.status === 'sent') { %><form method="post" action="/gigs/<%= g.id %>/quote/withdraw"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Withdraw quote</button></form><% } %></div>
+  <% } else if (g.status !== 'open') { %><div class="card"><p class="muted">This gig is not taking quotes any more.</p></div>
+  <% } else if (verifyNeeded) { %><div class="card stack"><h3>Send a quote</h3><p class="muted">Verify your phone or email before you quote. It tells clients you are a real person.</p><div><a class="btn primary" href="/verify">Verify now</a></div></div>
+  <% } else { %>
+    <form method="post" action="/gigs/<%= g.id %>/quote" class="card stack"><%- include('../partials/csrf') %><h3>Send a quote</h3>
+      <label class="f">Your price in kwacha<input type="number" name="price" min="1" inputmode="numeric" required></label>
+      <label class="f">Note to the client <span class="hint">when you can start, what is included</span><textarea name="note" maxlength="300"></textarea></label>
+      <div><button class="btn primary" type="submit">Send my quote</button></div></form>
+  <% } %>
+<% } else if (!user) { %>
+  <div class="card row between"><div><strong>Are you a tradesperson?</strong><div class="small muted">Create a free account to send quotes and show your work.</div></div><a class="btn primary" href="/signup?role=trade">Sign up</a></div>
+<% } else if (user.role !== 'admin') { %><div class="card"><p class="muted small">Quotes come from tradesperson accounts.</p></div><% } %>
+<%- include('../partials/safety', { who: user && user.role === 'trade' ? 'trade' : 'client' }) %>

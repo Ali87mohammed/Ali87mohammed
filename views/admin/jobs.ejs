@@ -1,0 +1,16 @@
+<h1>Listings to review</h1>
+<% if (jobs.length) { %><div class="list">
+  <% jobs.forEach(function (j) { %>
+  <div class="card stack">
+    <div class="row between"><h3><a href="/jobs/<%= j.id %>"><%= j.title %></a></h3><span class="pill warn">Pending</span></div>
+    <div class="small"><strong><%= j.employer_name %></strong> · <%= j.town %>, <%= j.province %> · <%= j.verified ? 'Verified employer' : 'First listing, employer not yet verified' %></div>
+    <div class="small muted">Contact: <%= j.owner_email || '' %> <%= j.owner_phone ? U.phoneShow(j.owner_phone) : '' %><%= j.registration_number ? ' · Registration ' + j.registration_number : '' %><%= j.website ? ' · ' + j.website : '' %></div>
+    <p class="small muted pre"><%= U.clip(j.description, 400) %></p>
+    <p class="small"><strong>Check:</strong> business details are genuine and no fee is asked from applicants.</p>
+    <div class="row-sm">
+      <form method="post" action="/admin/jobs/<%= j.id %>/approve" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Approve and verify employer</button></form>
+      <form method="post" action="/admin/jobs/<%= j.id %>/reject" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Reject</button></form>
+    </div>
+  </div>
+  <% }); %></div>
+<% } else { %><div class="card empty">Nothing waiting.</div><% } %>

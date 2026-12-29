@@ -1,0 +1,9 @@
+<a class="small" href="/gigs">All gigs</a>
+<div class="row between"><h1>My gigs</h1><a class="btn primary" href="/gigs/new">Post a gig</a></div>
+<% if (gigs.length) { %><div class="list"><% gigs.forEach(function (g) { %>
+  <div class="card stack"><div class="row between"><h3><a href="/gigs/<%= g.id %>"><%= g.title %></a></h3><span class="pill<%= g.status === 'open' ? '' : ' plain' %>" ><%= g.status === 'open' ? 'Open' : g.status === 'taken' ? 'Taken' : 'Closed' %></span></div>
+    <div class="small muted"><%= g.trade %> · <%= g.town %> · <%= g.quotes %> <%= g.quotes === 1 ? 'quote' : 'quotes' %> · <%= g.views %> views</div>
+    <div class="row-sm"><a class="btn small" href="/gigs/<%= g.id %>"><%= g.quotes ? 'See quotes' : 'Open' %></a>
+      <% if (g.status === 'open') { %><form method="post" action="/gigs/<%= g.id %>/close" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Close</button></form>
+      <% } else { %><form method="post" action="/gigs/<%= g.id %>/reopen" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Reopen</button></form><% } %></div></div>
+<% }); %></div><% } else { %><div class="card empty">You have not posted a gig yet. Post one and tradespeople send you quotes.</div><% } %>

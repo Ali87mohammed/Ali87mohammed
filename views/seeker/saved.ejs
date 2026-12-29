@@ -1,0 +1,3 @@
+<%- include('_tabs') %>
+<% if (jobs.length) { %><div class="list"><% jobs.forEach(function (job) { %><%- include('../partials/job-card', { job }) %><% }); %></div>
+<% } else { %><div class="card empty">No saved jobs. Tap Save job on any listing.</div><% } %>

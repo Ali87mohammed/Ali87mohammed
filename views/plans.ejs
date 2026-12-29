@@ -1,0 +1,23 @@
+<div class="intro"><h1>For employers</h1><p class="muted">Posting a job is free for your first listings. Pay for more listings, applicant tools and visibility. Job seekers browse and apply free.</p></div>
+<div class="plans">
+  <% plans.forEach(function (p) { const cur = user && user.role === 'employer' && currentPlan === p.name; %>
+  <div class="card stack<%= cur ? ' cur' : '' %>">
+    <h3><%= p.name %></h3>
+    <div class="price"><%= p.price_zmw ? U.money(p.price_zmw) : 'Free' %><% if (p.price_zmw) { %><span class="small muted"> / <%= p.period_days %> days</span><% } %></div>
+    <p class="muted"><%= p.description %></p>
+    <ul class="plain">
+      <li><%= p.listing_limit === null ? 'Unlimited' : p.listing_limit %> active listings</li>
+      <li><%= p.price_zmw ? 'Applicant inbox with shortlisting' : 'Basic applicant inbox' %></li>
+      <li><%= p.candidate_search === 'full' ? 'Every candidate unlocked, with contact details and CVs' : 'Candidate search by profession. Unlock contact details with a pack (K100 for 5, K250 for 15, each in one profession, valid 30 days)' %></li>
+    </ul>
+    <% if (cur) { %><span class="pill">Your plan</span>
+    <% } else if (p.price_zmw && user && user.role === 'employer') { %>
+      <form method="post" action="/employer/plans/<%= p.id %>/buy"><%- include('partials/csrf') %><button class="btn primary" type="submit">Choose <%= p.name %></button></form>
+    <% } else if (p.price_zmw && !user) { %><a class="btn" href="/signup?role=employer">Sign up to choose</a><% } %>
+  </div>
+  <% }); %>
+</div>
+<div class="card stack"><h3>Featured listings and profiles</h3>
+  <p>A featured job sits at the top of search results for <%= C.FEATURE_DAYS %> days: <%= U.money(C.FEATURE_PRICE) %>. Job seekers can optionally boost their profile for <%= C.BOOST_DAYS %> days: <%= U.money(C.BOOST_PRICE) %>. Neither is needed to apply or to post.</p>
+  <p class="small muted">Pay by MTN Mobile Money or Airtel Money. After you pay and send us the transaction number, we confirm it and switch your plan on, usually within a few hours.</p></div>
+<% if (!user) { %><div class="row"><a class="btn primary" href="/signup?role=employer">Create an employer account</a></div><% } %>

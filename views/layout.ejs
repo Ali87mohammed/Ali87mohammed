@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | <%= siteName %></title>
+<% if (description) { %><meta name="description" content="<%= description %>"><% } %>
+<meta name="robots" content="<%= noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large' %>">
+<% if (canonical) { %><link rel="canonical" href="<%= canonical %>">
+<meta property="og:url" content="<%= canonical %>"><% } %>
+<meta name="theme-color" content="#0B6B43">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<%# What shows when the link is shared on WhatsApp, Facebook and the like %>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<%= siteName %>">
+<meta property="og:title" content="<%= title %> | <%= siteName %>">
+<meta property="og:description" content="<%= description || 'Find jobs, tenders and tradespeople anywhere in Zambia. Free for job seekers.' %>">
+<meta property="og:image" content="<%= baseUrl %>/img/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_ZM">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/css/app.css">
+<% if (typeof jsonLd !== 'undefined' && jsonLd) { %><script type="application/ld+json"><%- jsonLd %></script><% } %>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="stripe"></div>
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="/" aria-label="<%= siteName %> home"><svg class="mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9"/><path d="M9 23V9l14 14V9"/><circle cx="23" cy="8.5" r="2.7"/></svg><span><%= siteName %></span></a>
+      <div class="auth">
+        <% if (user) { %>
+          <span class="small muted who"><%= user.full_name %></span>
+          <a class="btn small" href="/settings">Settings</a>
+          <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="btn small" type="submit">Log out</button></form>
+        <% } else { %>
+          <a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up</a>
+        <% } %>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <% const items = [['/', 'Home']].concat([['/jobs', 'Jobs'], ['/gigs', 'Gigs']]);
+         if (!user || user.role === 'seeker') items.push(['/seekers', 'For job seekers']);
+         if (user && user.role === 'seeker') items.push(['/account', 'My account']);
+         if (user && user.role === 'trade') items.push(['/trade', 'My profile'], ['/trade/requests', 'Requests']);
+         if (!user) items.push(['/plans', 'For employers']);
+         if (user && user.role === 'employer') items.push(['/employer', 'Dashboard'], ['/employer/jobs/new', 'Post a job'], ['/employer/candidates', 'Find candidates'], ['/plans', 'Plans']);
+         if (user && user.role === 'admin') items.push(['/admin', 'Admin'], ['/admin/jobs', 'Review'], ['/admin/introductions', 'Intros'], ['/admin/gigs', 'Gigs admin'], ['/admin/reports', 'Reports'], ['/admin/payments', 'Payments'], ['/admin/employers', 'Employers'], ['/admin/resets', 'Passwords'], ['/admin/log', 'Log']);
+         items.forEach(function (i) { const cur = i[0] === '/' ? path === '/' : path === i[0] || (i[0] !== '/jobs' && path.startsWith(i[0] + '/')) || (i[0] === '/jobs' && path === '/jobs') || (i[0] === '/gigs' && (path.startsWith('/trades') || path.startsWith('/introductions'))); %>
+        <a href="<%= i[0] %>"<% if (cur) { %> aria-current="page"<% } %>><%= i[1] %></a>
+      <% }); %>
+    </nav>
+  </div>
+</header>
+<% if (typeof hero !== 'undefined' && hero) { %><%- include(hero) %><% } %>
+<main class="wrap" id="main">
+  <% if (flash) { %><div class="flash <%= flash.type === 'warn' ? 'warn' : '' %>" role="status"><%= flash.text %></div><% } %>
+  <%- body %>
+</main>
+<footer>
+  <div class="wrap">
+    <div>Never pay to apply for a job, to interview or to start work. Report any listing that asks you to.</div>
+    <div class="links"><a href="/privacy">Privacy</a><a href="/terms">Terms of use</a><a href="/plans">For employers</a><a href="/seekers">For job seekers</a></div>
+  </div>
+</footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

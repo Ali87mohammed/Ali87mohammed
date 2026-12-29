@@ -1,0 +1,60 @@
+<%- include('_tabs') %>
+<form method="post" action="/account/profile" class="card stack"><%- include('../partials/csrf') %>
+  <h3>Your profile</h3>
+  <div class="filters three-eq">
+    <label class="f">Full name<input type="text" name="name" value="<%= user.full_name %>" required maxlength="80"></label>
+    <label class="f">Town<input type="text" name="town" value="<%= profile.town %>" maxlength="60"></label>
+    <label class="f">Province<select name="province"><option value="">Choose</option><% PROVINCES.forEach(function (p) { %><option<%= profile.province === p ? ' selected' : '' %>><%= p %></option><% }); %></select></label>
+  </div>
+  <label class="f">Headline <span class="hint">for example, Accounts clerk with 3 years in wholesale</span><input type="text" name="headline" value="<%= profile.headline %>" maxlength="100"></label>
+  <div class="filters three-eq">
+    <label class="f">Where are you now?<select name="stage"><% Object.keys(STAGES).forEach(function (k) { %><option value="<%= k %>"<%= profile.stage === k ? ' selected' : '' %>><%= STAGES[k] %></option><% }); %></select></label>
+    <label class="f">Course or qualification<input type="text" name="course" value="<%= profile.course %>" maxlength="100" placeholder="Diploma in Accounting"></label>
+    <label class="f">Graduation date <span class="hint">if studying or just finished</span><input type="text" name="graduation" value="<%= profile.graduation %>" maxlength="30" placeholder="Jul 2027"></label>
+  </div>
+  <label class="f">Skills <span class="hint">separate with commas</span><input type="text" name="skills" value="<%= skills.join(', ') %>"></label>
+  <fieldset><legend>CV template</legend><div class="seg"><% Object.keys(TEMPLATES).forEach(function (k) { %><label><input type="radio" name="template" value="<%= k %>"<%= profile.cv_template === k ? ' checked' : '' %>><%= TEMPLATES[k] %></label><% }); %></div></fieldset>
+  <div class="filters three-eq">
+    <label class="f">Your profession <span class="hint">employers search by profession</span><select name="profession"><option value="">Choose</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"<%= Number(profile.profession_id) === c.id ? ' selected' : '' %>><%= c.name %></option><% }); %></select></label>
+    <label class="f">Years of experience<select name="years"><option value="">Not stated</option><option value="0"<%= profile.years_experience === 0 ? ' selected' : '' %>>Under 1 year</option><% for (let y = 1; y <= 40; y++) { %><option value="<%= y %>"<%= profile.years_experience === y ? ' selected' : '' %>><%= y %><%= y === 1 ? ' year' : ' years' %></option><% } %></select></label>
+  </div>
+  <p class="small muted">Employers who find you see your name, title, years of experience and skills. They see your contact details and CV only after they pay to unlock your profile.</p>
+  <div class="seg"><label><input type="checkbox" name="discoverable"<%= profile.discoverable ? ' checked' : '' %>>Let employers find my profile in candidate search</label></div>
+  <div><button class="btn primary" type="submit">Save profile</button></div>
+</form>
+
+<% if (viewers.length) { %><div class="card stack-sm"><h3>Employers who unlocked your details</h3><ul class="plain small"><% viewers.forEach(function (v) { %><li><%= v.name %> <span class="muted"><%= new Date(v.created_at).toISOString().slice(0, 10) %></span></li><% }); %></ul></div>
+<% } %>
+<div class="card stack">
+  <h3>Work experience</h3>
+  <ul class="plain"><% experience.forEach(function (x) { %><li><%= x.job_title %><%= x.employer ? ', ' + x.employer : '' %> <span class="muted"><%= x.period %></span>
+    <form method="post" action="/account/experience/<%= x.id %>/delete" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Remove</button></form></li><% }); %></ul>
+  <form method="post" action="/account/experience" class="filters three-eq"><%- include('../partials/csrf') %>
+    <label class="f">Job title<input type="text" name="job_title" required maxlength="100"></label><label class="f">Employer<input type="text" name="employer" maxlength="100"></label><label class="f">Period<input type="text" name="period" maxlength="40" placeholder="2023 to now"></label>
+    <div><button class="btn" type="submit">Add</button></div></form>
+  <h3>Education</h3>
+  <ul class="plain"><% education.forEach(function (x) { %><li><%= x.qualification %><%= x.qualification && x.institution ? ', ' : '' %><%= x.institution %> <span class="muted"><%= x.year %></span>
+    <form method="post" action="/account/education/<%= x.id %>/delete" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Remove</button></form></li><% }); %></ul>
+  <form method="post" action="/account/education" class="filters three-eq"><%- include('../partials/csrf') %>
+    <label class="f">School or college<input type="text" name="institution" required maxlength="100"></label><label class="f">Qualification<input type="text" name="qualification" maxlength="100"></label><label class="f">Year<input type="text" name="year" maxlength="20" placeholder="2026"></label>
+    <div><button class="btn" type="submit">Add</button></div></form>
+</div>
+
+<div class="card stack">
+  <h3>CV preview</h3>
+  <%- include('../partials/cv', { name: user.full_name, headline: profile.headline, town: profile.town, stage: profile.stage, course: profile.course, graduation: profile.graduation, template: profile.cv_template, contact: [U.phoneShow(user.phone), user.email].filter(Boolean).join(' · '), skills, experience, education }) %>
+  <h3>Upload a CV file</h3>
+  <% if (profile.cv_file_name) { %><p>Current file: <a href="/account/cv"><%= profile.cv_file_name %></a>
+    <form method="post" action="/account/cv/delete" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Remove</button></form></p><% } %>
+  <form method="post" action="/account/cv" enctype="multipart/form-data" class="stack"><%- include('../partials/csrf') %>
+    <label class="f">PDF or Word file, up to 2 MB<input type="file" name="cv" accept=".pdf,.doc,.docx" required></label>
+    <div><button class="btn" type="submit">Upload</button></div>
+  </form>
+  <p class="small muted">Employers you apply to can open your uploaded file. It may include contact details, so check it before you send it.</p>
+</div>
+
+<div class="card row between">
+  <div><strong>Boost my profile</strong><div class="small muted">Appear on the front page and higher in candidate search for <%= BOOST_DAYS %> days. Optional. Applying is always free.</div>
+    <% if (U.isFeatured(profile.featured_until)) { %><div class="small"><span class="pill copper">Boosted until <%= U.dateFmt(profile.featured_until) %></span></div><% } %></div>
+  <form method="post" action="/account/boost"><%- include('../partials/csrf') %><button class="btn copper" type="submit"><%= BOOST_DAYS %> days · <%= U.money(BOOST_PRICE) %></button></form>
+</div>

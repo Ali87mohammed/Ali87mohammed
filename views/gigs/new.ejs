@@ -1,0 +1,23 @@
+<a class="small" href="/gigs">All gigs</a>
+<h1>Post a gig</h1>
+<p class="muted">Gigs are short piece-work jobs, such as fitting a door, fixing a leak or welding a gate. Posting is free and your gig goes live at once.</p>
+<form method="post" action="/gigs/new" class="card stack"><%- include('../partials/csrf') %>
+  <% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+  <label class="f">What needs doing<input type="text" name="title" maxlength="80" value="<%= values.title || '' %>" placeholder="Fit two wooden doors and frames" required></label>
+  <div class="filters">
+    <label class="f">Trade<select name="trade"><% C.TRADES.forEach(function (t) { %><option<%= values.trade === t ? ' selected' : '' %>><%= t %></option><% }); %></select></label>
+    <label class="f">Needed by<input type="date" name="needed_on" min="<%= min %>" value="<%= values.needed_on || '' %>" required></label>
+  </div>
+  <label class="f">Describe the work<textarea name="description" maxlength="600" placeholder="Size of the job, who supplies the materials, anything the tradesperson should know" required><%= values.description || '' %></textarea></label>
+  <div class="filters">
+    <label class="f">Town<input type="text" name="town" value="<%= values.town || '' %>" required></label>
+    <label class="f">Province<select name="province"><% C.PROVINCES.forEach(function (x) { %><option<%= values.province === x ? ' selected' : '' %>><%= x %></option><% }); %></select></label>
+  </div>
+  <div class="filters">
+    <label class="f">Budget in kwacha <span class="hint">leave empty to ask for quotes</span><input type="number" name="budget" min="0" inputmode="numeric" value="<%= values.budget || '' %>"></label>
+    <label class="f">Phone number<input type="tel" name="phone" value="<%= values.phone || '' %>" required placeholder="0971234567"></label>
+  </div>
+  <p class="small muted">Only signed-in people can see your phone number.</p>
+  <div><button class="btn primary" type="submit">Post my gig</button></div>
+</form>
+<%- include('../partials/safety', { who: 'client' }) %>

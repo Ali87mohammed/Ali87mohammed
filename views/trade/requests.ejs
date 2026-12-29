@@ -1,0 +1,11 @@
+<%- include('_tabs') %>
+<p class="muted">Clients ask <%= siteName %> for an introduction. After <%= siteName %> checks a request, it comes here. Your number is shared only if you say YES.</p>
+<% if (list.length) { %><div class="list"><% list.forEach(function (r) { %>
+  <div class="card stack"><div class="row between start"><h3><%= r.job %></h3><span class="pill<%= r.status === 'waiting' ? ' warn' : r.status === 'introduced' ? '' : ' plain' %>"><%= r.status === 'waiting' ? 'Needs your answer' : r.status === 'introduced' ? 'Introduced' : 'Declined' %></span></div>
+    <div class="small muted"><%= r.client_name %> · <%= r.town %> · needed by <%= U.dateFmt(r.needed_on) %><%= r.budget_zmw ? ' · budget ' + U.money(r.budget_zmw) : '' %></div>
+    <% if (r.status === 'waiting') { %><div class="row-sm">
+      <form method="post" action="/trade/requests/<%= r.id %>/yes" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Yes, share my number</button></form>
+      <form method="post" action="/trade/requests/<%= r.id %>/no" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">No thanks</button></form></div>
+    <% } else if (r.status === 'introduced') { %><div class="small"><strong>Client number:</strong> <%= U.phoneShow(r.phone) %><%= r.outcome === 'done' ? ' · Job done' : '' %></div><% } %>
+  </div><% }); %></div>
+<% } else { %><div class="card empty">No requests yet.</div><% } %>

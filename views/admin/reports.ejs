@@ -1,0 +1,15 @@
+<h1>Reported listings</h1>
+<% if (reports.length) { %><div class="list">
+  <% reports.forEach(function (r) { %>
+  <div class="card stack">
+    <div class="row between"><h3><a href="/jobs/<%= r.job_id %>"><%= r.title %></a></h3><span class="pill bad">Reported</span></div>
+    <div class="small muted"><%= r.employer_name %> · Reason: <%= r.reason %> · <%= U.dateFmt(r.created_at) %></div>
+    <div class="row-sm">
+      <form method="post" action="/admin/reports/<%= r.id %>/remove" class="row-sm"><%- include('../partials/csrf') %>
+        <div class="seg"><label><input type="checkbox" name="suspend">Also suspend this employer</label></div>
+        <button class="btn small danger" type="submit">Remove listing</button></form>
+      <form method="post" action="/admin/reports/<%= r.id %>/dismiss" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Dismiss report</button></form>
+    </div>
+  </div>
+  <% }); %></div>
+<% } else { %><div class="card empty">No open reports. Job seekers can report a listing from its page.</div><% } %>

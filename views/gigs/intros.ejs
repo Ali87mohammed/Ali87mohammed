@@ -1,0 +1,19 @@
+<a class="small" href="/gigs">Gigs and tradespeople</a>
+<h1>My introductions</h1>
+<p class="muted">Requests you sent to tradespeople. A number is shared only after <%= siteName %> checks the request and the tradesperson says YES.</p>
+<% if (list.length) { %><div class="list"><% list.forEach(function (r) {
+  const label = r.status === 'pending' ? 'Being checked' : r.status === 'waiting' ? 'Waiting for YES' : r.status === 'introduced' ? 'Introduced' : r.status === 'declined' ? 'Declined' : 'Not approved';
+  const text = r.status === 'pending' ? 'Waiting for ' + siteName + ' to check your request' : r.status === 'waiting' ? 'Approved. Waiting for ' + r.trade_name + ' to say YES' : r.status === 'introduced' ? 'Introduced' : r.status === 'declined' ? r.trade_name + ' could not take this job' : siteName + ' could not approve this request'; %>
+  <div class="card stack">
+    <div class="row between start"><h3><%= r.job %></h3><span class="pill<%= r.status === 'introduced' ? '' : (r.status === 'pending' || r.status === 'waiting') ? ' warn' : ' plain' %>"><%= label %></span></div>
+    <div class="small muted">To <a href="/trades/<%= r.trade_id %>"><%= r.trade_name %></a> · <%= r.trades.join(', ') %> · <%= r.town %> · sent <%= U.dateFmt(r.created_at) %></div>
+    <div class="small"><%= text %>.</div>
+    <% if (r.status === 'introduced') { %>
+      <div class="row between"><strong><%= U.phoneShow(r.trade_phone) %></strong><div class="row-sm"><button class="btn small" type="button" data-copy="<%= U.phoneShow(r.trade_phone) %>">Copy</button><% if (r.whatsapp) { %><a class="btn small" href="https://wa.me/<%= r.trade_phone %>" target="_blank" rel="noopener">WhatsApp</a><% } %></div></div>
+      <% if (r.outcome) { %><div class="small muted">You said: <%= r.outcome === 'done' ? 'the job went ahead' : 'the job did not go ahead' %></div>
+      <% } else { %><div class="row-sm"><span class="small">Did the job go ahead?</span>
+        <form method="post" action="/introductions/<%= r.id %>/outcome" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="went" value="yes"><button class="btn small" type="submit">Yes</button></form>
+        <form method="post" action="/introductions/<%= r.id %>/outcome" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="went" value="no"><button class="btn small" type="submit">No</button></form></div><% } %>
+    <% } %>
+  </div><% }); %></div>
+<% } else { %><div class="card empty">No requests yet. Open a tradesperson's profile and tap Request an introduction. <a href="/gigs?tab=people">Find a tradesperson</a></div><% } %>

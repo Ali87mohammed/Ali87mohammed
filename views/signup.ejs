@@ -1,0 +1,17 @@
+<div class="form-narrow card stack">
+  <h1>Create your account</h1>
+  <% if (note) { %><p class="muted"><%= note %></p><% } %>
+  <% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/signup" class="stack">
+    <%- include('partials/csrf') %>
+    <fieldset><legend>I am a</legend>
+      <div class="seg"><label><input type="radio" name="role" value="seeker"<%= values.role !== 'employer' ? ' checked' : '' %>>Job seeker</label><label><input type="radio" name="role" value="employer"<%= values.role === 'employer' ? ' checked' : '' %>>Employer</label><label><input type="radio" name="role" value="trade"<%= values.role === 'trade' ? ' checked' : '' %>>Tradesperson</label></div>
+    </fieldset>
+    <label class="f">Your full name<input type="text" name="name" value="<%= values.name || '' %>" required autocomplete="name"></label>
+    <label class="f">Company or organisation name <span class="hint">employers only</span><input type="text" name="company" value="<%= values.company || '' %>"></label>
+    <label class="f">Email or phone number<input type="text" name="ident" value="<%= values.ident || '' %>" required autocomplete="username" placeholder="name@mail.com or 0971234567"></label>
+    <label class="f">Password <span class="hint">at least 8 characters</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn primary" type="submit">Sign up</button>
+  </form>
+  <p class="small muted">By signing up you agree to the <a href="/terms">terms of use</a> and the <a href="/privacy">privacy notice</a>. Already registered? <a href="/login">Log in</a>.</p>
+</div>

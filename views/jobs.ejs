@@ -1,0 +1,26 @@
+<div class="intro"><h1><%= filters.province ? 'Jobs in ' + filters.province : 'Jobs across Zambia' %></h1><p class="muted">Browse every listing without an account. Sign up when you are ready to apply.</p></div>
+
+<div class="chips" role="navigation" aria-label="Province">
+  <a class="chip" href="<%= keep({ province: '', page: '' }) %>"<% if (!filters.province) { %> aria-current="true"<% } %>>All Zambia<b><%= totalLive %></b></a>
+  <% C.PROVINCES.forEach(function (p) { %><a class="chip" href="<%= keep({ province: p, page: '' }) %>"<% if (filters.province === p) { %> aria-current="true"<% } %>><%= p %><b><%= provCounts[p] || 0 %></b></a><% }); %>
+</div>
+
+<form method="get" action="/jobs" class="stack" role="search">
+  <% if (filters.province) { %><input type="hidden" name="province" value="<%= filters.province %>"><% } %>
+  <div class="filters three">
+    <input type="search" name="q" value="<%= filters.q %>" placeholder="Search job, employer or town" aria-label="Search jobs">
+    <select name="category" aria-label="Category"><option value="">All categories</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"<%= String(filters.category) === String(c.id) ? ' selected' : '' %>><%= c.name %></option><% }); %></select>
+    <select name="type" aria-label="Job type"><option value="">All job types</option><% C.JOB_TYPES.forEach(function (t) { %><option<%= filters.type === t ? ' selected' : '' %>><%= t %></option><% }); %></select>
+  </div>
+  <div class="row"><div class="seg"><label><input type="checkbox" name="entry" value="1"<%= filters.entry ? ' checked' : '' %>>Entry level jobs only</label><label><input type="checkbox" name="soon" value="1"<%= filters.soon ? ' checked' : '' %>>Closing within 7 days</label><label>Pays at least <select name="minsal" aria-label="Minimum salary"><option value="">Any salary</option><% [3000, 5000, 8000, 12000].forEach(function (v) { %><option value="<%= v %>"<%= filters.minsal === v ? ' selected' : '' %>><%= U.money(v) %> a month</option><% }); %></select></label></div><button class="btn primary" type="submit">Search</button></div>
+</form>
+
+<p class="muted" role="status"><%= total %> <%= total === 1 ? 'job' : 'jobs' %><%= filters.province ? ' in ' + filters.province : ' in all provinces' %></p>
+<% if (jobs.length) { %>
+  <div class="list"><% jobs.forEach(function (job) { %><%- include('partials/job-card', { job }) %><% }); %></div>
+  <% if (pages > 1) { %><nav class="pager" aria-label="Pages">
+    <% if (page > 1) { %><a class="btn" href="<%= keep({ page: page - 1 }) %>">Previous</a><% } %>
+    <span class="muted">Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a class="btn" href="<%= keep({ page: page + 1 }) %>">Next</a><% } %>
+  </nav><% } %>
+<% } else { %><div class="card empty">No jobs match these filters. Try another province or clear the search.</div><% } %>

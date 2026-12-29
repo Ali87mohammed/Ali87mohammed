@@ -1,0 +1,6 @@
+<h1>My account</h1>
+<div class="tabs" role="navigation" aria-label="Account">
+  <% [['applications', 'Applications'], ['saved', 'Saved jobs'], ['alerts', 'Job alerts'], ['profile', 'Profile and CV']].forEach(function (t) { %>
+    <a href="/account/<%= t[0] %>"<% if (tab === t[0]) { %> aria-current="page"<% } %>><%= t[1] %></a>
+  <% }); %>
+</div>

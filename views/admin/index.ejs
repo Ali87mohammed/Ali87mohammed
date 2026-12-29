@@ -1,0 +1,15 @@
+<h1>Admin</h1>
+<div class="stats">
+  <a class="card" href="/admin/jobs"><span class="muted small">Listings to review</span><b><%= s.pending_jobs %></b></a>
+  <a class="card" href="/admin/reports"><span class="muted small">Open reports</span><b><%= s.open_reports %></b></a>
+  <a class="card" href="/admin/resets"><span class="muted small">Password requests</span><b><%= s.open_resets %></b></a>
+  <a class="card" href="/admin/introductions"><span class="muted small">Introductions to check</span><b><%= s.pending_intros %></b></a>
+  <a class="card" href="/admin/gigs"><span class="muted small">Open gigs</span><b><%= s.open_gigs %></b></a>
+  <a class="card" href="/admin/employers"><span class="muted small">TPINs to check</span><b><%= s.pending_tpins %></b></a>
+  <a class="card" href="/admin/payments"><span class="muted small">Payments to confirm</span><b><%= s.pending_payments %></b></a>
+  <div class="card"><span class="muted small">Live jobs</span><b><%= s.live_jobs %></b></div>
+  <div class="card"><span class="muted small">Applications</span><b><%= s.applications %></b></div>
+  <div class="card"><span class="muted small">Job seekers</span><b><%= s.seekers %></b></div>
+  <div class="card"><span class="muted small">Verified employers</span><b><%= s.employers %></b></div>
+  <div class="card"><span class="muted small">Revenue confirmed</span><b><%= U.money(s.revenue) %></b></div>
+</div>

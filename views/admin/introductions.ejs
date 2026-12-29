@@ -1,0 +1,10 @@
+<h1>Introduction requests</h1>
+<p class="small muted">A client asks for an introduction to a tradesperson. Check the request looks genuine, then approve. The tradesperson is asked by SMS to answer YES or No. Numbers are shared only after YES.</p>
+<% if (list.length) { %><div class="list"><% list.forEach(function (r) { %>
+  <div class="card stack"><div class="row between start"><h3><%= r.job %></h3><span class="pill<%= r.status === 'pending' ? ' warn' : r.status === 'introduced' ? '' : r.status === 'waiting' ? ' copper' : ' plain' %>"><%= r.status === 'pending' ? 'To check' : r.status === 'waiting' ? 'Waiting for YES' : r.status.charAt(0).toUpperCase() + r.status.slice(1) %></span></div>
+    <div class="small muted">From <%= r.client_name %> (<%= r.client_role %>, <%= U.phoneShow(r.phone) %>)<%= r.earlier === 0 ? ' · first request' : '' %> to <a href="/trades/<%= r.trade_id %>"><%= r.trade_name %></a> (<%= r.trades.join(', ') %>) · <%= r.town %><%= r.budget_zmw ? ' · ' + U.money(r.budget_zmw) : '' %></div>
+    <% if (r.status === 'pending') { %><div class="row-sm">
+      <form method="post" action="/admin/introductions/<%= r.id %>/approve" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Approve</button></form>
+      <form method="post" action="/admin/introductions/<%= r.id %>/reject" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Reject</button></form></div><% } %>
+  </div><% }); %></div>
+<% } else { %><div class="card empty">No requests yet.</div><% } %>

@@ -1,0 +1,30 @@
+<a class="small" href="/employer">Back to dashboard</a>
+<h1>Post a job</h1>
+<form method="post" action="/employer/jobs" class="card stack"><%- include('../partials/csrf') %>
+  <% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+  <label class="f">Job title<input type="text" name="title" value="<%= values.title || '' %>" required maxlength="120" placeholder="For example, Store Manager"></label>
+  <div class="filters three-eq">
+    <label class="f">Category<select name="category" required><option value="">Choose</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"<%= String(values.category) === String(c.id) ? ' selected' : '' %>><%= c.name %></option><% }); %></select></label>
+    <label class="f">Province<select name="province" required><option value="">Choose</option><% PROVINCES.forEach(function (p) { %><option<%= values.province === p ? ' selected' : '' %>><%= p %></option><% }); %></select></label>
+    <label class="f">Town<input type="text" name="town" value="<%= values.town || '' %>" required maxlength="60" placeholder="For example, Kabwe"></label>
+  </div>
+  <div class="filters three-eq">
+    <label class="f">Job type<select name="job_type" required><% JOB_TYPES.forEach(function (t) { %><option<%= values.job_type === t ? ' selected' : '' %>><%= t %></option><% }); %></select></label>
+    <label class="f">Openings<input type="number" name="openings" min="1" max="500" value="<%= values.openings || 1 %>"></label>
+    <label class="f">Closing date<input type="date" name="closes_on" value="<%= values.closes_on %>" required></label>
+  </div>
+  <div class="filters two">
+    <label class="f">Salary from (K per month)<input type="number" name="salary_min" min="0" value="<%= values.salary_min || '' %>" placeholder="Optional"></label>
+    <label class="f">Salary to (K per month)<input type="number" name="salary_max" min="0" value="<%= values.salary_max || '' %>" placeholder="Optional"></label>
+  </div>
+  <label class="f">Description<textarea name="description" required maxlength="4000" placeholder="What will the person do day to day?"><%= values.description || '' %></textarea></label>
+  <label class="f">Requirements <span class="hint">one per line</span><textarea name="requirements" maxlength="3000" placeholder="Grade 12 certificate&#10;2 years of experience"><%= values.requirements || '' %></textarea></label>
+  <div class="seg"><label><input type="checkbox" name="entry_level"<%= values.entry_level ? ' checked' : '' %>>Suitable for graduates and entry level (no experience needed)</label></div>
+  <fieldset class="stack"><legend>How can people apply?</legend>
+    <div class="seg"><label><input type="checkbox" name="apply_on_site"<%= values.apply_on_site ? ' checked' : '' %>>On <%= siteName %></label></div>
+    <label class="f">By email <span class="hint">leave empty to switch this off</span><input type="email" name="apply_email" value="<%= values.apply_email || '' %>" placeholder="jobs@yourcompany.example"></label>
+    <label class="f">On your own site <span class="hint">leave empty to switch this off</span><input type="url" name="apply_link" value="<%= values.apply_link || '' %>" placeholder="https://"></label>
+  </fieldset>
+  <p class="small muted">Do not ask applicants to pay any fee. Listings that do are removed and the account is suspended.</p>
+  <div class="row"><button class="btn primary" type="submit">Submit job</button><a class="btn" href="/employer">Cancel</a></div>
+</form>

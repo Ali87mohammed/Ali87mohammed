@@ -1,0 +1,31 @@
+<div class="row between start">
+  <div class="stack-sm"><h1><%= employer.name %></h1>
+    <p class="muted"><% if (employer.verified) { %><span class="pill">Verified employer</span><% } else { %><span class="pill warn">Verification pending</span> Your first listing is checked before it goes live.<% } %></p></div>
+  <div class="row"><a class="btn" href="/employer/company">Company profile</a><a class="btn primary" href="/employer/jobs/new">Post a job</a></div>
+</div>
+<% if (needVerify || needTpin) { %><div class="card stack"><h3>Before you post</h3>
+  <% if (needVerify) { %><div class="row between"><span>Verify your phone number or email</span><a class="btn small primary" href="/verify">Verify now</a></div><% } %>
+  <% if (needTpin) { %><div class="row between"><span>Add your TPIN</span><a class="btn small primary" href="/employer/company">Add TPIN</a></div><% } %></div><% } %>
+<div class="stats">
+  <div class="card"><span class="muted small">Plan</span><b><%= plan.name %></b><a class="small" href="/plans">Compare plans</a><% if (plan.ends_on) { %><div class="small muted">Until <%= U.dateFmt(plan.ends_on) %></div><% } %></div>
+  <div class="card"><span class="muted small">Active listings</span><b><%= active %> of <%= plan.listing_limit === null ? 'unlimited' : plan.listing_limit %></b></div>
+  <div class="card"><span class="muted small">Applications received</span><b><%= total %></b></div>
+</div>
+<h2>Your jobs</h2>
+<% if (jobs.length) { %><div class="list">
+  <% jobs.forEach(function (j) { const feat = U.isFeatured(j.featured_until); const expired = j.status === 'live' && new Date(j.closes_on + 'T23:59:59') < new Date(); %>
+  <div class="card stack">
+    <div class="row between"><h3><a href="/jobs/<%= j.id %>"><%= j.title %></a></h3>
+      <div class="row-sm"><% if (feat) { %><span class="pill copper">Featured until <%= U.dateFmt(j.featured_until) %></span><% } %>
+        <% if (j.status === 'live' && !expired) { %><span class="pill">Live</span><% } else if (j.status === 'pending') { %><span class="pill warn">Pending review</span><% } else { %><span class="pill plain"><%= expired ? 'Expired' : 'Closed' %></span><% } %></div></div>
+    <div class="small muted"><%= j.town %> · <%= U.closingText(j.closes_on) %> · <%= j.applicants %> applicant<%= j.applicants === 1 ? '' : 's' %><%= j.fresh ? ' (' + j.fresh + ' new)' : '' %></div>
+    <div class="row-sm">
+      <a class="btn small primary" href="/employer/jobs/<%= j.id %>/applicants">View applicants</a>
+      <% if (j.status === 'live' && !expired) { %>
+        <form method="post" action="/employer/jobs/<%= j.id %>/feature" class="inline"><%- include('../partials/csrf') %><button class="btn small copper" type="submit">Feature · <%= U.money(FEATURE_PRICE) %></button></form>
+        <form method="post" action="/employer/jobs/<%= j.id %>/close" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Close job</button></form>
+      <% } %>
+    </div>
+  </div>
+  <% }); %></div>
+<% } else { %><div class="card empty stack"><p>No jobs yet. Post your first one.</p><div><a class="btn primary" href="/employer/jobs/new">Post a job</a></div></div><% } %>

@@ -1,0 +1,23 @@
+<%- include('_tabs') %>
+<% if (listed) { %><p class="small"><a href="/trades/<%= t.id %>">See how clients see your profile</a></p><% } else { %><p class="small muted">Your profile is not listed yet. Add a trade, a town and a phone number (in <a href="/settings">Settings</a>).</p><% } %>
+<form method="post" action="/trade" class="card stack"><%- include('../partials/csrf') %>
+  <h3>Your profile</h3>
+  <% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+  <label class="f">Name<input type="text" name="name" value="<%= user.full_name %>" required></label>
+  <fieldset><legend class="small">Your trade <span class="hint">choose all that apply</span></legend>
+    <div class="checks"><% C.TRADES.forEach(function (x) { %><label><input type="checkbox" name="trades" value="<%= x %>"<%= t.trades.includes(x) ? ' checked' : '' %>><%= x %></label><% }); %></div></fieldset>
+  <div class="filters">
+    <label class="f">Town<input type="text" name="town" value="<%= t.town %>"></label>
+    <label class="f">Province<select name="province"><option value="">Choose</option><% C.PROVINCES.forEach(function (x) { %><option<%= t.province === x ? ' selected' : '' %>><%= x %></option><% }); %></select></label>
+  </div>
+  <div class="filters">
+    <label class="f">Your usual price <span class="hint">for example K150 per day</span><input type="text" name="rate" maxlength="40" value="<%= t.rate %>"></label>
+    <label class="f">Years working<input type="number" name="years" min="0" max="60" value="<%= t.years == null ? '' : t.years %>"></label>
+  </div>
+  <label class="f">Availability<select name="availability"><% C.TRADE_AVAIL.forEach(function (x) { %><option<%= t.availability === x ? ' selected' : '' %>><%= x %></option><% }); %></select></label>
+  <label class="f">About your work<textarea name="about" maxlength="400" placeholder="What you do, what you bring, where you work"><%= t.about %></textarea></label>
+  <div class="card stack"><div class="row between"><div><strong>Phone</strong><div class="small muted"><%= user.phone ? U.phoneShow(user.phone) : 'Not added' %></div></div><a class="btn small" href="/settings">Change in Settings</a></div>
+    <label class="seg"><input type="checkbox" name="whatsapp"<%= t.whatsapp ? ' checked' : '' %>> Clients can reach me on WhatsApp on this number</label>
+    <p class="small muted">Your number is never shown. <%= siteName %> shares it only after you say YES to a request. Your photos and past work are public.</p></div>
+  <div><button class="btn primary" type="submit">Save profile</button></div>
+</form>

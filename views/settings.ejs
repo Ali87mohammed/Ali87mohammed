@@ -1,0 +1,39 @@
+<h1>Settings</h1>
+<div class="list">
+  <div class="card stack">
+    <h2>Your contacts</h2>
+    <% [['phone', 'Phone number', u.phone ? U.phoneShow(u.phone) : '', u.phone_verified], ['email', 'Email', u.email || '', u.email_verified]].forEach(function (c) { %>
+      <div class="row between">
+        <div><strong><%= c[1] %></strong><div class="small muted"><%= c[2] || 'Not added' %></div></div>
+        <% if (c[2]) { %>
+          <% if (c[3]) { %><span class="pill">Verified</span><% } else { %><a class="btn small" href="/verify?kind=<%= c[0] %>">Verify</a><% } %>
+        <% } %>
+      </div>
+      <% if (!c[2]) { %>
+        <form method="post" action="/settings/contact" class="row end"><%- include('partials/csrf') %><input type="hidden" name="kind" value="<%= c[0] %>">
+          <label class="f grow">Add your <%= c[0] === 'phone' ? 'phone number' : 'email' %><input type="text" name="value" required></label><button class="btn" type="submit">Add and verify</button></form>
+      <% } %>
+    <% }); %>
+    <p class="small muted"><%= verifiedAny ? 'At least one contact is verified.' : 'Verify one contact to apply for jobs or post them.' %></p>
+  </div>
+  <% if (emp) { %><div class="card stack">
+    <h2>Your TPIN</h2>
+    <p><% if (emp.tpin) { %><strong><%= emp.tpin %></strong> <span class="pill<%= emp.tpin_status === 'checked' ? '' : emp.tpin_status === 'rejected' ? ' bad' : ' warn' %>"><%= emp.tpin_status === 'checked' ? 'Checked' : emp.tpin_status === 'rejected' ? 'Rejected' : 'Waiting for check' %></span><% } else { %>Not added yet.<% } %></p>
+    <a class="btn small" href="/employer/company">Update on your company profile</a>
+  </div><% } %>
+  <div class="card stack"><h2>Password</h2><a class="btn small" href="/password">Change my password</a></div>
+  <div class="card stack">
+    <h2>Download my data</h2>
+    <p class="muted">A file with everything we hold about you: profile, applications, messages and payments.</p>
+    <div><a class="btn" href="/settings/data">Download my data</a></div>
+  </div>
+  <% if (u.role !== 'admin') { %><div class="card stack">
+    <h2>Delete my account</h2>
+    <p class="muted">This removes your profile, CV, applications and everything else. <%= u.role === 'employer' ? 'Your company, jobs and the applications to them are removed too. ' : '' %>It cannot be undone. Payment records are kept for accounting, without your name.</p>
+    <form method="post" action="/settings/delete" class="stack"><%- include('partials/csrf') %>
+      <label class="f">Your password<input type="password" name="password" required autocomplete="current-password"></label>
+      <label class="f">Type DELETE to confirm<input type="text" name="confirm" required autocomplete="off"></label>
+      <div><button class="btn danger" type="submit">Delete my account</button></div>
+    </form>
+  </div><% } %>
+</div>

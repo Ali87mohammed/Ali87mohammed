@@ -1,0 +1,7 @@
+<%# A dropdown of trades. Picking one shows tradespeople of that trade. Expects: trade (selected), province (optional) %>
+<form method="get" action="/gigs" class="filters three" role="search">
+  <input type="hidden" name="tab" value="people">
+  <label class="f">Trade<select name="trade" data-autosubmit aria-label="Choose a trade"><option value="">Choose a trade</option><% C.TRADES.forEach(function (t) { %><option<%= trade === t ? ' selected' : '' %>><%= t %></option><% }); %></select></label>
+  <label class="f">Province<select name="province" data-autosubmit aria-label="Province"><option value="">All provinces</option><% C.PROVINCES.forEach(function (x) { %><option<%= (typeof province !== 'undefined' && province === x) ? ' selected' : '' %>><%= x %></option><% }); %></select></label>
+  <button class="btn primary" type="submit">Find tradespeople</button>
+</form>

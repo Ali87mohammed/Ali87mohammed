@@ -1,0 +1,14 @@
+<%- include('_tabs') %>
+<% if (notices.length) { %><div class="card stack"><h3>Messages we sent you</h3><% notices.forEach(function (n) { %><div class="row between start"><span class="small"><%= n.body %></span><span class="small muted"><%= n.channel %><%= n.delivered ? '' : ' (not sent)' %> · <%= U.dateFmt(n.created_at) %></span></div><% }); %></div><% } %>
+<% if (apps.length) { %>
+<div class="list">
+  <% apps.forEach(function (a) { %>
+    <a class="job" href="/jobs/<%= a.job_id %>">
+      <div class="row between"><h3><%= a.title %></h3>
+        <span class="pill<%= a.status === 'Not selected' ? ' bad' : a.status === 'New' ? ' plain' : '' %>"><%= a.status === 'New' ? 'Applied' : a.status %></span></div>
+      <div class="small muted"><%= a.employer_name %> · Applied <%= U.dateFmt(a.applied_at) %><%= a.job_status !== 'live' ? ' · Job closed' : '' %></div>
+      <div class="small"><% if (a.viewed_at) { %><span class="seen">Seen by the employer on <%= U.dateFmt(a.viewed_at) %></span><% } else { %><span class="muted">Not seen by the employer yet</span><% } %></div>
+    </a>
+  <% }); %>
+</div>
+<% } else { %><div class="card empty stack"><p>You have not applied to any jobs yet.</p><div><a class="btn primary" href="/jobs">Browse jobs</a></div></div><% } %>

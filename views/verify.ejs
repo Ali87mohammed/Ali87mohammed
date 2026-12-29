@@ -1,0 +1,18 @@
+<div class="form-narrow card stack">
+  <h1>Verify your <%= kind === 'phone' ? 'phone number' : 'email' %></h1>
+  <% if (verified) { %>
+    <p><span class="pill">Verified</span> Your <%= kind === 'phone' ? 'phone number' : 'email' %> is confirmed.</p>
+    <a class="btn primary" href="<%= u.role === 'employer' ? '/employer' : '/account' %>">Continue</a>
+  <% } else { %>
+    <p class="muted">We sent a 6-digit code <%= kind === 'phone' ? 'by SMS to ' : 'by email to ' %><strong><%= kind === 'phone' ? U.phoneShow(u.phone) : u.email %></strong>. It works for 10 minutes.<% if (applyJob) { %> Your application is sent as soon as you verify.<% } %></p>
+    <% if (!hasGateway) { %><p class="small muted">This site has no text or email service connected yet, so no code can arrive. The site owner needs to connect one (see README).</p><% } %>
+    <% if (demoCode) { %><div class="demo">Testing mode: your code is <strong id="demo-code"><%= demoCode %></strong></div><% } %>
+    <form method="post" action="/verify/check" class="stack"><%- include('partials/csrf') %>
+      <input type="hidden" name="kind" value="<%= kind %>">
+      <label class="f">6-digit code<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button class="btn primary" type="submit">Verify</button>
+    </form>
+    <form method="post" action="/verify/send" class="inline"><%- include('partials/csrf') %><input type="hidden" name="kind" value="<%= kind %>"><button class="btn small" type="submit">Send a new code</button></form>
+    <% if (u.email && u.phone) { %><p class="small muted">Prefer the other one? <a href="/verify?kind=<%= kind === 'phone' ? 'email' : 'phone' %>">Verify your <%= kind === 'phone' ? 'email' : 'phone number' %> instead</a>.</p><% } %>
+  <% } %>
+</div>

@@ -1,0 +1,47 @@
+<a class="small" href="/gigs?tab=people">Tradespeople</a>
+<% if (owner && !listed) { %><div class="card"><p class="small"><strong>Only you can see this profile.</strong> Add a trade, a town and a phone number to list it for everyone.</p></div><% } %>
+<div class="card stack">
+  <div class="row start"><span class="avatar-md initials" aria-hidden="true"><%= U.initials(p.full_name) %></span>
+    <div class="stack-sm grow"><h1><%= p.full_name %></h1><div class="row-sm"><% p.trades.forEach(function (x) { %><span class="pill copper"><%= x %></span><% }); %><span class="pill<%= p.availability === 'Available now' ? '' : ' plain' %>"><%= p.availability %></span></div></div></div>
+  <div class="small muted"><%= p.town %><%= p.province ? ', ' + p.province : '' %><%= p.years ? ' · ' + p.years + ' years working' : '' %><%= p.rate ? ' · ' + p.rate : '' %></div>
+  <% if (p.about) { %><p class="pre"><%= p.about %></p><% } %>
+  <div class="row-sm"><% if (p.phone_verified) { %><span class="pill">Phone verified</span><% } %><% if (done) { %><span class="pill copper"><%= done %> <%= done === 1 ? 'job' : 'jobs' %> done through <%= siteName %></span><% } %></div>
+</div>
+
+<% if (!user) { %>
+  <div class="card stack"><h3>Contact through <%= siteName %></h3><p class="muted">Phone numbers are private. Sign in to ask for an introduction to <%= p.full_name.split(' ')[0] %>.</p><div class="row"><a class="btn primary" href="/login?next=1">Log in</a><a class="btn" href="/signup">Sign up</a></div></div>
+<% } else if (owner) { %>
+  <div class="card stack"><h3>Your contact</h3><p class="small muted">Your number is never shown on your profile. <%= siteName %> shares it with a client only after you say YES to their request.</p></div>
+<% } else if (admin) { %>
+  <div class="card stack"><h3>Contact (admin only)</h3><strong><%= U.phoneShow(p.phone) %></strong></div>
+<% } else if (intro && intro.status === 'introduced') { %>
+  <div class="card stack"><h3>You are introduced</h3>
+    <div class="row between"><strong><%= U.phoneShow(p.phone) %></strong><div class="row-sm"><button class="btn small" type="button" data-copy="<%= U.phoneShow(p.phone) %>">Copy</button><% if (p.whatsapp) { %><a class="btn small" href="https://wa.me/<%= p.phone %>" target="_blank" rel="noopener">WhatsApp</a><% } %></div></div>
+    <div class="small muted">Agree the price before work starts. Pay for finished work.</div></div>
+<% } else if (intro && (intro.status === 'pending' || intro.status === 'waiting')) { %>
+  <div class="card stack"><h3>Request sent</h3><p class="muted"><%= intro.status === 'pending' ? 'Waiting for ' + siteName + ' to check your request.' : 'Approved. Waiting for ' + p.full_name.split(' ')[0] + ' to say YES.' %></p><a class="small" href="/introductions">See my introductions</a></div>
+<% } else { %>
+  <div class="card stack"><h3>Contact through <%= siteName %></h3>
+    <p class="muted">Phone numbers are private. Ask for an introduction. <%= siteName %> checks the request and, if <%= p.full_name.split(' ')[0] %> says YES, shares the numbers with both of you.</p>
+    <% if (intro && (intro.status === 'declined' || intro.status === 'rejected')) { %><p class="small"><strong><%= intro.status === 'declined' ? 'Your last request was declined' : 'Your last request could not be approved' %>.</strong> You can send a new one.</p><% } %>
+    <% if (p.availability === 'Not taking work') { %><p><span class="pill plain">Not taking requests right now</span></p>
+    <% } else if (user.role === 'admin') { %>
+    <% } else { %>
+      <details><summary class="btn primary">Request an introduction</summary>
+        <form method="post" action="/trades/<%= p.id %>/intro" class="stack"><%- include('../partials/csrf') %>
+          <label class="f">What is the job<textarea name="job" maxlength="300" placeholder="Fit three doors in a new house" required></textarea></label>
+          <div class="filters"><label class="f">Town<input type="text" name="town" required></label><label class="f">Needed by<input type="date" name="needed_on" min="<%= min %>" required></label></div>
+          <div class="filters"><label class="f">Budget in kwacha <span class="hint">optional</span><input type="number" name="budget" min="0" inputmode="numeric"></label><label class="f">Your phone<input type="tel" name="phone" value="<%= values.phone %>" required></label></div>
+          <div><button class="btn primary" type="submit">Send request</button></div></form></details>
+    <% } %>
+  </div>
+<% } %>
+
+<section class="stack"><h2>Work done (<%= work.length %>)</h2>
+  <% if (work.length) { %><div class="wgrid"><% work.forEach(function (w, i) { %>
+    <div class="wcard"><% if (w.has_photo) { %><img class="wphoto" src="/trades/photo/<%= w.id %>" alt="<%= w.title %>" loading="lazy"><% } else { %><div class="wtile h<%= (p.id + i) % 6 %>" aria-hidden="true"><%= (p.trades[0] || '').slice(0, 3).toUpperCase() %></div><% } %>
+      <strong><%= w.title %></strong><div class="small muted"><%= w.town %><%= w.year ? ' · ' + w.year : '' %></div><% if (w.description) { %><div class="small"><%= w.description %></div><% } %></div>
+  <% }); %></div><% } else { %><div class="card empty">No work shown yet.</div><% } %>
+</section>
+<% if (!owner) { %><div class="card row between"><div><strong>Need work done?</strong><div class="small muted">Post a gig and tradespeople send you quotes.</div></div><a class="btn primary" href="/gigs/new">Post a gig</a></div><% } %>
+<%- include('../partials/safety', { who: 'client' }) %>

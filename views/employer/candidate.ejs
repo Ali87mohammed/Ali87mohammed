@@ -1,0 +1,6 @@
+<a class="small" href="<%= backUrl %>">Back to applicants</a>
+<h1><%= cand.full_name %></h1>
+<p class="muted">Applied for <%= cand.job_title %> · Status: <%= cand.status %></p>
+<% if (cand.cover_note) { %><div class="card"><strong>Message</strong><p class="pre"><%= cand.cover_note %></p></div><% } %>
+<%- include('../partials/cv', { name: cand.full_name, headline: cand.headline, town: cand.town, stage: cand.stage, course: cand.course, graduation: cand.graduation, template: cand.cv_template, contact: showContact ? [U.phoneShow(cand.phone), cand.email].filter(Boolean).join(' · ') : null, skills, experience, education }) %>
+<% if (cand.has_cv) { %><div><a class="btn" href="/employer/applications/<%= cand.app_id %>/cv">Download uploaded CV file</a></div><% } %>

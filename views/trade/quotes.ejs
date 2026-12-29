@@ -1,0 +1,6 @@
+<%- include('_tabs') %>
+<% if (list.length) { %><div class="list"><% list.forEach(function (q) { %>
+  <div class="card stack"><div class="row between start"><h3><a href="/gigs/<%= q.gig_id %>"><%= q.title %></a></h3><span class="pill<%= q.status === 'hired' ? '' : q.status === 'sent' ? ' warn' : ' plain' %>"><%= q.status === 'sent' ? 'Waiting for reply' : q.status === 'hired' ? 'Hired' : 'Not chosen' %></span></div>
+    <div class="small muted"><%= q.town %> · <%= U.money(q.price_zmw) %> · sent <%= U.dateFmt(q.created_at) %></div>
+    <% if (q.status === 'hired') { %><div class="small"><strong>You were hired.</strong> Call <%= q.poster %> on <%= U.phoneShow(q.gig_phone) %> to agree the details.</div><% } %></div>
+<% }); %></div><% } else { %><div class="card empty">No quotes yet. <a href="/gigs">Browse gigs</a> and send your price.</div><% } %>

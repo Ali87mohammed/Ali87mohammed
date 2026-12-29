@@ -1,0 +1,15 @@
+<h1>Password requests</h1>
+<p class="muted">Check that the request really comes from the account holder (call them or message the number or email on the account) before you create a temporary password.</p>
+<% if (open.length) { %><div class="list">
+  <% open.forEach(function (r) { %>
+  <div class="card stack">
+    <div class="row between"><h3><%= r.ident %></h3><span class="pill warn">Open</span></div>
+    <div class="small muted"><% if (r.user_id) { %><%= r.full_name %> (<%= r.role %>) · <%= r.email || '' %><%= r.email && r.phone ? ' · ' : '' %><%= r.phone ? U.phoneShow(r.phone) : '' %><% } else { %>No account matches this. Probably a typing mistake.<% } %> · Asked <%= U.dateFmt(r.created_at) %></div>
+    <div class="row-sm">
+      <% if (r.user_id) { %><form method="post" action="/admin/resets/<%= r.id %>/issue" class="inline"><%- include('../partials/csrf') %><button class="btn small primary" type="submit">Create temporary password</button></form><% } %>
+      <form method="post" action="/admin/resets/<%= r.id %>/dismiss" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Dismiss</button></form>
+    </div>
+  </div>
+  <% }); %></div>
+<% } else { %><div class="card empty">No open requests.</div><% } %>
+<% if (done.length) { %><h2>Recently handled</h2><div class="list"><% done.forEach(function (r) { %><div class="card row between"><span><%= r.ident %></span><span class="small muted"><%= r.status === 'issued' ? 'Temporary password created' : 'Dismissed' %> · <%= U.dateFmt(r.handled_at) %></span></div><% }); %></div><% } %>

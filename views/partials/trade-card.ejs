@@ -1,0 +1,9 @@
+<a class="job" href="/trades/<%= p.id %>">
+  <div class="row between start nowrap">
+    <h3><%= p.full_name %></h3>
+    <span class="pill<%= p.availability === 'Available now' ? '' : ' plain' %>"><%= p.availability %></span>
+  </div>
+  <div class="small"><%= p.trades.join(', ') %></div>
+  <div class="meta"><span><strong><%= p.town %></strong>, <%= p.province %></span><% if (p.years) { %><span><%= p.years %> years working</span><% } %><span><%= p.work_count %> <%= p.work_count === 1 ? 'job' : 'jobs' %> shown</span><% if (p.done_count) { %><span><%= p.done_count %> done through <%= siteName %></span><% } %></div>
+  <div class="meta"><span><%= p.rate || 'Ask for a quote' %></span></div>
+</a>

@@ -1,0 +1,66 @@
+
+<div class="stats lift">
+  <div class="card"><span class="muted small">Jobs open now</span><b data-count="<%= counts.jobs %>"><%= counts.jobs %></b></div>
+  <div class="card"><span class="muted small">Provinces with jobs</span><b><%= provs.length %> of 10</b></div>
+  <div class="card"><span class="muted small">Verified employers</span><b data-count="<%= counts.employers %>"><%= counts.employers %></b></div>
+  <div class="card"><span class="muted small">Entry-level jobs</span><b data-count="<%= counts.entry %>"><%= counts.entry %></b></div>
+</div>
+
+<section class="stack">
+  <h2>Who <%= siteName %> is for</h2>
+  <div class="stage-grid">
+    <div class="card stack"><div class="faces"><% ['cleaning', 'delivery', 'office'].forEach(function (k) { %><span class="avatar-sm"><%- avatar.face(k) %></span><% }); %></div>
+      <h3>Job seekers</h3><p class="muted">Looking for work or open to a better offer. Browse, save jobs and set alerts by SMS, WhatsApp or email.</p><div><a class="btn primary" href="/seekers">Start here</a></div></div>
+    <div class="card stack"><div class="faces"><% ['teacher', 'customer-service'].forEach(function (k) { %><span class="avatar-sm"><%- avatar.face(k) %></span><% }); %></div>
+      <h3>Graduates and students</h3><p class="muted">Graduating soon or just finished. Find trainee and internship roles and build a first CV from a template.</p><div><a class="btn primary" href="/jobs?entry=1">See entry-level jobs</a></div></div>
+    <div class="card stack"><div class="faces"><% ['business', 'construction'].forEach(function (k) { %><span class="avatar-sm"><%- avatar.face(k) %></span><% }); %></div>
+      <h3>Employers</h3><p class="muted">Post a job, check applicants and shortlist. Pay only for more listings or extra visibility.</p><div><a class="btn primary" href="/plans">See plans</a></div></div>
+  </div>
+</section>
+
+<section class="stack">
+  <div class="section-head"><h2>Latest jobs</h2><a href="/jobs">See all jobs</a></div>
+  <% if (latest.length) { %><div class="list"><% latest.forEach(function (job) { %><%- include('partials/job-card', { job }) %><% }); %></div>
+  <% } else { %><div class="card empty">No jobs yet. Employers can <a href="/signup?role=employer">post the first one</a>.</div><% } %>
+</section>
+
+<% if (provs.length) { %>
+<section class="stack"><h2>Browse by province</h2>
+  <div class="chips wrapped"><% provs.forEach(function (p) { %><a class="chip" href="/jobs?province=<%= encodeURIComponent(p.province) %>"><%= p.province %><b><%= p.n %></b></a><% }); %></div>
+</section>
+<% } %>
+
+<% if (featured.length) { %>
+<section class="stack">
+  <div class="section-head"><h2>Featured profiles</h2></div>
+  <div class="profiles">
+    <% featured.forEach(function (x) { %>
+      <div class="card profile"><span class="initials"><%= U.initials(x.full_name) %></span>
+        <div class="stack-sm"><div><strong><%= x.full_name %></strong> <span class="pill copper">Featured</span>
+          <% if (x.stage === 'graduating' || x.stage === 'graduated') { %><span class="pill plain"><%= x.stage === 'graduating' ? 'Graduating' : 'Graduated' %> <%= x.graduation %></span><% } %>
+          <div class="small muted"><%= x.headline %><%= x.headline && x.town ? ' · ' : '' %><%= x.town %></div></div>
+          <div class="row-sm"><% x.skills.slice(0, 3).forEach(function (k) { %><span class="pill plain"><%= k %></span><% }); %></div></div></div>
+    <% }); %>
+  </div>
+  <p class="small muted">Job seekers choose whether to feature their profile. Phone and email stay private.</p>
+</section>
+<% } %>
+
+<section class="stack">
+  <div class="section-head"><h2>Need work done? Find a tradesperson</h2><a href="/gigs">See all gigs</a></div>
+  <p class="muted">Carpenters, plumbers, welders and more for short piece-work jobs. Pick a trade to see who is available. Phone numbers stay private until the tradesperson agrees.</p>
+  <%- include('partials/trade-find', { trade: '' }) %>
+  <% if (gigsLatest.length) { %><div class="list"><% gigsLatest.forEach(function (g) { %><%- include('partials/gig-card', { g }) %><% }); %></div><% } %>
+  <div class="row"><a class="btn primary" href="/gigs/new">Post a gig</a><a class="btn" href="/gigs?tab=people">Browse tradespeople</a></div>
+</section>
+
+<section class="stack"><h2>Why people use it</h2>
+  <div class="stage-grid">
+    <div class="card stack"><h3>Free for job seekers</h3><p class="muted">Browsing and applying cost nothing. A paid profile boost is optional.</p></div>
+    <div class="card stack"><h3>Employers are checked</h3><p class="muted">A new employer's first listing is reviewed before it goes live, and reported jobs are removed.</p></div>
+    <div class="card stack"><h3>Apply your way</h3><p class="muted">One tap on the site, an email to the employer, or the employer's own application page.</p></div>
+  </div>
+</section>
+
+<section class="band"><h2>Ready to start?</h2><p>Create a free account to apply and track your applications, or post your first job.</p>
+  <div class="row"><a class="btn" href="/signup">Create an account</a><a class="btn" href="/signup?role=employer">I am hiring</a></div></section>

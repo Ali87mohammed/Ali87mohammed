@@ -1,0 +1,16 @@
+<div class="intro"><h1>Looking for work? Start here.</h1><p class="muted">Job hunting, finishing your studies or just graduated: browse every job free and apply in a few taps.</p></div>
+<div class="stage-grid">
+  <div class="card stack"><h3>I am looking for work</h3><p class="muted">Browse by province, set alerts for your field and save jobs to come back to.</p>
+    <div class="row"><a class="btn primary" href="/jobs">Browse all jobs</a><a class="btn" href="<%= user && user.role === 'seeker' ? '/account/alerts' : '/signup' %>">Set up alerts</a></div></div>
+  <div class="card stack"><h3>I am graduating soon</h3><p class="muted">Add your course and graduation date to your profile so employers know when you can start, and apply to trainee and internship roles now.</p>
+    <div class="row"><a class="btn primary" href="/jobs?entry=1">Graduate and entry-level jobs (<%= entry %>)</a><a class="btn" href="<%= user && user.role === 'seeker' ? '/account/profile' : '/signup' %>">Add my course</a></div></div>
+  <div class="card stack"><h3>I have just graduated</h3><p class="muted">Entry-level roles look for willingness to learn, not years of work. Put attachments, projects, volunteering and class leadership on your CV.</p>
+    <div class="row"><a class="btn primary" href="/jobs?entry=1">Entry-level jobs</a><a class="btn" href="<%= user && user.role === 'seeker' ? '/account/profile' : '/signup' %>">Build my CV</a></div></div>
+</div>
+<div class="card stack"><h2>Your first application in three steps</h2>
+  <ol class="plain"><li><strong>Create your profile.</strong> Sign up with an email or phone number and a password, then say where you are now: looking, graduating or graduated.</li>
+  <li><strong>Add your CV.</strong> Upload a PDF or Word file, or pick a template and let the site lay it out.</li>
+  <li><strong>Apply.</strong> Tap Apply on the site, or send your CV by email where the employer asks for it.</li></ol></div>
+<div class="card stack"><h2>Tips for a first CV</h2>
+  <ul class="plain"><li>Keep it to one or two pages, with your phone number and email at the top.</li><li>Write your course, your college and the month you finish.</li><li>List attachments, school projects, volunteering and any team you led.</li><li>Ask a friend or lecturer to read it before you send it.</li><li>Never pay to apply, interview or start work. Report any listing that asks.</li></ul></div>
+<% if (!user) { %><div class="row"><a class="btn primary" href="/signup">Create my profile</a></div><% } %>

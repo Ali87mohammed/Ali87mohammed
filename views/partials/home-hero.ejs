@@ -1,0 +1,30 @@
+<section class="hero-band" aria-label="Welcome">
+  <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span>
+  <div class="wrap hero-in">
+    <div class="stack hero-copy">
+      <p class="kicker">Jobs and tradespeople across Zambia</p>
+      <h1>Find work <span class="hl">anywhere in Zambia.</span> Hire people you can trust.</h1>
+      <p class="lead">Browse every job for free in all provinces. Apply on the site, by email, or on the employer's own page.</p>
+      <form class="searchbar" method="get" action="/jobs" role="search">
+        <input type="search" name="q" placeholder="Job title or town" aria-label="Search jobs">
+        <select name="province" aria-label="Province"><option value="">All provinces</option><% C.PROVINCES.forEach(function (p) { %><option><%= p %></option><% }); %></select>
+        <button class="btn primary" type="submit">Search jobs</button>
+      </form>
+      <div class="row"><a class="btn ghost" href="/jobs?entry=1">Graduate and entry-level jobs</a><a class="btn ghost" href="/plans">Post a job</a></div>
+    </div>
+    <div class="stack-sm hero-photos">
+      <div class="faces-grid">
+        <% ['customer-service', 'mechanic', 'teacher', 'chef', 'doctor'].forEach(function (k) { %>
+          <div class="face"><div class="pic"><%- avatar.person(k) %></div><b><%= avatar.LOOKS[k].tag %></b></div>
+        <% }); %>
+      </div>
+      <p class="small hero-note">Photos for illustration. They show the kinds of work found on <%= siteName %>. They are not members.</p>
+    </div>
+  </div>
+  <% const hot = [['Teachers', 'Teacher'], ['Drivers', 'Driver'], ['Accountants', 'Accountant'], ['Nurses', 'Nurse'], ['Welders', 'Welder'], ['Electricians', 'Electrician'], ['Cleaners', 'Cleaner'], ['Sales', 'Sales'], ['Mechanics', 'Mechanic'], ['Engineers', 'Engineer'], ['Security guards', 'Security'], ['IT support', 'IT'], ['Carpenters', 'Carpenter'], ['Admin clerks', 'Clerk']]; %>
+  <div class="ticker" aria-label="Popular searches">
+    <div class="track">
+      <% [0, 1].forEach(function (copy) { hot.forEach(function (h) { %><a class="tick-chip" href="/jobs?q=<%= encodeURIComponent(h[1]) %>"<% if (copy) { %> aria-hidden="true" tabindex="-1"<% } %>><%= h[0] %></a><% }); }); %>
+    </div>
+  </div>
+</section>

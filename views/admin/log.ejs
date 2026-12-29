@@ -1,0 +1,14 @@
+<h1>Activity log</h1>
+<div class="row-sm">
+  <a class="btn small<%= who === '' ? ' primary' : '' %>" href="/admin/log">Everything</a>
+  <a class="btn small<%= who === 'admin' ? ' primary' : '' %>" href="/admin/log?who=admin">Admin actions</a>
+  <a class="btn small<%= who === 'users' ? ' primary' : '' %>" href="/admin/log?who=users">Users and employers</a>
+</div>
+<p class="small muted">Every admin decision is recorded with the person, date and time. The latest 200 entries are shown.</p>
+<% if (rows.length) { %><div class="list">
+  <% rows.forEach(function (r) { %><div class="card stack tight">
+    <div class="row between"><strong><%= r.action %></strong><span class="pill<%= r.actor_role === 'admin' ? '' : ' plain' %>"><%= r.actor_role === 'admin' ? 'Admin' : (r.actor_role || 'System') %></span></div>
+    <div class="small"><%= r.target %></div>
+    <div class="small muted"><%= r.actor_name ? r.actor_name + ' · ' : '' %><%= U.dateFmt(r.created_at) %>, <%= new Date(r.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) %></div>
+  </div><% }); %></div>
+<% } else { %><div class="card empty">Nothing recorded yet.</div><% } %>

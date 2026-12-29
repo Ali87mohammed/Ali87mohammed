@@ -1,0 +1,21 @@
+<%# Expects: name, headline, town, stage, course, graduation, template, contact (text or null), skills[], experience[], education[] %>
+<% const stageLine = (stage === 'graduating' || stage === 'graduated') ? ((stage === 'graduating' ? 'Graduating ' : 'Graduated ') + (graduation || '') + (course ? ' · ' + course : '')) : ''; %>
+<% const head = function () { %>
+  <div class="head"><h4><%= name %></h4><div class="muted"><%= headline %><%= headline && town ? ' · ' : '' %><%= town %></div>
+  <% if (stageLine) { %><div class="small"><strong><%= stageLine %></strong></div><% } %>
+  <div class="small"><%= contact || 'Phone and email are shown once you shortlist this applicant' %></div></div>
+<% }; %>
+<div class="cv <%= template === 'two' ? 'cv-two' : template === 'compact' ? 'cv-compact' : 'cv-classic' %>">
+  <% head(); %>
+  <% if (template === 'two') { %>
+    <div class="stack">
+      <div><h5>Skills</h5><div class="row-sm"><% skills.forEach(function (k) { %><span class="pill plain"><%= k %></span><% }); %><% if (!skills.length) { %><span class="small muted">None added</span><% } %></div></div>
+      <div><h5>Education</h5><% education.forEach(function (x) { %><p><%= x.qualification %><%= x.qualification && x.institution ? ', ' : '' %><%= x.institution %> <span class="muted"><%= x.year %></span></p><% }); %><% if (!education.length) { %><p class="small muted">None added</p><% } %></div>
+    </div>
+    <div class="stack"><div><h5>Experience</h5><ul class="plain"><% experience.forEach(function (x) { %><li><%= x.job_title %><%= x.employer ? ', ' + x.employer : '' %> <span class="muted"><%= x.period %></span></li><% }); %></ul><% if (!experience.length) { %><p class="small muted">None added</p><% } %></div></div>
+  <% } else { %>
+    <div><h5>Experience</h5><ul class="plain"><% experience.forEach(function (x) { %><li><%= x.job_title %><%= x.employer ? ', ' + x.employer : '' %> <span class="muted"><%= x.period %></span></li><% }); %></ul><% if (!experience.length) { %><p class="small muted">None added</p><% } %></div>
+    <div><h5>Education</h5><% education.forEach(function (x) { %><p><%= x.qualification %><%= x.qualification && x.institution ? ', ' : '' %><%= x.institution %> <span class="muted"><%= x.year %></span></p><% }); %><% if (!education.length) { %><p class="small muted">None added</p><% } %></div>
+    <div><h5>Skills</h5><div class="row-sm"><% skills.forEach(function (k) { %><span class="pill plain"><%= k %></span><% }); %><% if (!skills.length) { %><span class="small muted">None added</span><% } %></div></div>
+  <% } %>
+</div>

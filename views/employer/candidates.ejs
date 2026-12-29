@@ -1,0 +1,57 @@
+<h1>Find candidates</h1>
+<p class="muted">Job seekers who chose to be found, grouped by profession. You can see their name, title, years of experience and skills. Contact details and the CV are unlocked with a pack, one person at a time.</p>
+
+<% const have = packs.reduce(function (a, k) { return a + k.credits_left; }, 0); %>
+<div class="card stack" id="packs">
+  <div class="row between"><h3>Unlock packs</h3>
+    <span class="pill<%= have ? '' : ' plain' %>"><%= everything ? 'Premium: all unlocked' : have + (have === 1 ? ' unlock left' : ' unlocks left') %></span></div>
+  <% if (packs.length) { %><ul class="plain small"><% packs.forEach(function (k) { %><li><%= k.credits_left %> of <%= k.credits_total %> left, <%= k.category_name ? k.category_name + ' only' : 'any profession' %>, use by <%= new Date(k.expires_at).toISOString().slice(0, 10) %></li><% }); %></ul><% } %>
+  <% if (!everything) { %>
+  <div class="plans">
+    <form method="post" action="/employer/candidates/packs" class="card stack-sm"><%- include('../partials/csrf') %><input type="hidden" name="pack" value="five">
+      <strong><%= U.money(PACKS.five.price) %> for <%= PACKS.five.label %></strong><span class="small muted"><%= PACKS.five.note %>. Contact details and CVs included.</span>
+      <select name="category" aria-label="Profession for this pack" required><option value="">Choose a profession</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"<%= prof === c.id ? ' selected' : '' %>><%= c.name %></option><% }); %></select>
+      <button class="btn primary" type="submit">Buy for <%= U.money(PACKS.five.price) %></button></form>
+    <form method="post" action="/employer/candidates/packs" class="card stack-sm"><%- include('../partials/csrf') %><input type="hidden" name="pack" value="fifteen">
+      <strong><%= U.money(PACKS.fifteen.price) %> for <%= PACKS.fifteen.label %></strong><span class="small muted"><%= PACKS.fifteen.note %>. Contact details and CVs included.</span>
+      <select name="category" aria-label="Profession for this pack" required><option value="">Choose a profession</option><% categories.forEach(function (c) { %><option value="<%= c.id %>"<%= prof === c.id ? ' selected' : '' %>><%= c.name %></option><% }); %></select>
+      <button class="btn primary" type="submit">Buy for <%= U.money(PACKS.fifteen.price) %></button></form>
+  </div>
+  <p class="small muted">You pay by MTN or Airtel mobile money. Your unlocks appear once we confirm the payment and last 30 days. Each person you unlock stays unlocked for you.</p>
+  <% } %>
+</div>
+
+<form method="get" action="/employer/candidates" class="filters two" role="search">
+  <input type="search" name="q" value="<%= filters.q %>" placeholder="Skill, title or course" aria-label="Search candidates">
+  <div class="row">
+    <select name="profession" aria-label="Profession" class="sel-inline"><option value="">All professions</option><% groups.forEach(function (g) { %><option value="<%= g.id %>"<%= prof === g.id ? ' selected' : '' %>><%= g.name %> (<%= g.n %>)</option><% }); %></select>
+    <select name="minyears" aria-label="Years of experience" class="sel-inline"><option value="">Any experience</option><% [1, 3, 5, 10].forEach(function (y) { %><option value="<%= y %>"<%= filters.minyears === y ? ' selected' : '' %>><%= y %>+ years</option><% }); %></select>
+    <select name="province" aria-label="Province" class="sel-inline"><option value="">All provinces</option><% PROVINCES.forEach(function (p) { %><option<%= filters.province === p ? ' selected' : '' %>><%= p %></option><% }); %></select>
+    <button class="btn primary" type="submit">Search</button></div>
+</form>
+
+<% if (!shown.length) { %><div class="card empty">No candidates match. Few job seekers have opted in yet, so try a broader search.</div><% } %>
+<% shown.forEach(function (g) {
+     const usable = packs.some(function (k) { return k.category_id === null || Number(k.category_id) === Number(g.id); }); %>
+<section class="stack" aria-label="<%= g.name %>">
+  <div class="row between"><h2><%= g.name %> <span class="muted small">(<%= g.n %>)</span></h2>
+    <% if (prof === null) { %><a class="small" href="/employer/candidates?profession=<%= g.id %><%= filters.q ? '&q=' + encodeURIComponent(filters.q) : '' %><%= filters.province ? '&province=' + encodeURIComponent(filters.province) : '' %><%= filters.minyears ? '&minyears=' + filters.minyears : '' %>">See all <%= g.n %></a><% } %></div>
+  <div class="profiles">
+    <% g.rows.forEach(function (x) { %>
+    <div class="card profile"><span class="initials"><%= U.initials(x.full_name) %></span>
+      <div class="stack-sm">
+        <div><strong><%= x.full_name %></strong> <% if (x.boosted) { %><span class="pill copper">Boosted</span><% } %>
+          <div class="small muted"><%= x.headline || 'No title yet' %></div></div>
+        <div class="small"><%= x.years_experience === null ? 'Experience not stated' : x.years_experience === 0 ? 'Under 1 year of experience' : x.years_experience + (x.years_experience === 1 ? ' year' : ' years') + ' of experience' %></div>
+        <div class="row-sm"><% x.skills.slice(0, 6).forEach(function (k) { %><span class="pill plain"><%= k %></span><% }); %></div>
+        <% if (x.unlocked || everything) { %><a class="btn small" href="/employer/candidates/<%= x.id %>">View contact and CV</a>
+        <% } else { %>
+          <form method="post" action="/employer/candidates/<%= x.id %>/unlock"><%- include('../partials/csrf') %><input type="hidden" name="profession" value="<%= prof === null ? '' : prof %>">
+            <button class="btn small<%= usable ? ' primary' : '' %>" type="submit"><%= usable ? 'Unlock contact and CV (1 unlock)' : 'Buy a pack to unlock' %></button></form>
+        <% } %>
+      </div></div>
+    <% }); %>
+  </div>
+</section>
+<% }); %>
+<% if (pages > 1) { %><nav class="row" aria-label="Pages"><% for (let i = 1; i <= pages; i++) { %><a class="chip" href="/employer/candidates?profession=<%= prof %>&page=<%= i %><%= filters.q ? '&q=' + encodeURIComponent(filters.q) : '' %><%= filters.province ? '&province=' + encodeURIComponent(filters.province) : '' %><%= filters.minyears ? '&minyears=' + filters.minyears : '' %>"<%= i === page ? ' aria-current="true"' : '' %>><%= i %></a><% } %></nav><% } %>

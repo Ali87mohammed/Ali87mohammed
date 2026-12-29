@@ -1,0 +1,13 @@
+<% const feat = U.isFeatured(job.featured_until); %>
+<a class="job<%= feat ? ' feat' : '' %>" href="/jobs/<%= job.id %>">
+  <div class="row between start nowrap">
+    <h3><%= job.title %></h3>
+    <div class="row-sm nowrap">
+      <% if (job.entry_level) { %><span class="pill plain">Entry level</span><% } %>
+      <% if (feat) { %><span class="pill copper">Featured</span><% } %>
+    </div>
+  </div>
+  <div class="small"><%- include('empname', { name: job.employer_name, verified: job.employer_verified }) %></div>
+  <div class="meta"><span><strong><%= job.town %></strong>, <%= job.province %></span><span><%= job.job_type %></span><span><%= U.salaryText(job) %></span></div>
+  <div class="meta"><span><%= job.category %></span><span><%= U.agoText(job.published_at || job.created_at) %></span><span><%= U.closingText(job.closes_on) %></span></div>
+</a>

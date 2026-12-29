@@ -1,0 +1,17 @@
+<h1>Employers</h1>
+<div class="list">
+  <% employers.forEach(function (e) { %>
+  <div class="card stack">
+    <div class="row between"><h3><%= e.name %></h3><div class="row-sm"><% if (e.verified) { %><span class="pill">Verified</span><% } else { %><span class="pill warn">Not verified</span><% } %><% if (e.suspended) { %><span class="pill bad">Suspended</span><% } %></div></div>
+    <div class="small muted"><%= e.full_name %> · <%= e.email || U.phoneShow(e.phone) %> · <%= e.live_jobs %> live job<%= e.live_jobs === 1 ? '' : 's' %><%= e.registration_number ? ' · Registration ' + e.registration_number : '' %></div>
+    <div class="small">TPIN: <% if (e.tpin) { %><strong><%= e.tpin %></strong> <span class="pill<%= e.tpin_status === 'checked' ? '' : e.tpin_status === 'rejected' ? ' bad' : ' warn' %>"><%= e.tpin_status === 'checked' ? 'Checked' : e.tpin_status === 'rejected' ? 'Rejected' : 'Waiting for check' %></span><% } else { %><span class="muted">Not provided</span><% } %></div>
+    <div class="row-sm">
+      <% if (e.tpin && e.tpin_status !== 'checked') { %><form method="post" action="/admin/employers/<%= e.id %>/tpin" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="decision" value="check"><button class="btn small primary" type="submit">Mark TPIN checked</button></form><% } %>
+      <% if (e.tpin && e.tpin_status === 'pending') { %><form method="post" action="/admin/employers/<%= e.id %>/tpin" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="decision" value="reject"><button class="btn small danger" type="submit">Reject TPIN</button></form><% } %>
+      <form method="post" action="/admin/employers/<%= e.id %>/verify" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="to" value="<%= e.verified ? 0 : 1 %>"><button class="btn small" type="submit"><%= e.verified ? 'Remove verification' : 'Verify' %></button></form>
+      <form method="post" action="/admin/employers/<%= e.id %>/suspend" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="to" value="<%= e.suspended ? 0 : 1 %>"><button class="btn small <%= e.suspended ? '' : 'danger' %>" type="submit"><%= e.suspended ? 'Lift suspension' : 'Suspend' %></button></form>
+    </div>
+  </div>
+  <% }); %>
+  <% if (!employers.length) { %><div class="card empty">No employers yet.</div><% } %>
+</div>

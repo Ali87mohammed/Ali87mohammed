@@ -1,0 +1,15 @@
+<h1>Gigs</h1>
+<p class="small muted">Gigs go live as soon as they are posted. Remove any that look unsafe, ask for money up front, or are not short piece work.</p>
+<% if (gigs.length) { %><div class="list"><% gigs.forEach(function (g) { %>
+  <div class="card stack"><div class="row between start"><h3><a href="/gigs/<%= g.id %>"><%= g.title %></a></h3><span class="pill<%= g.status === 'open' ? '' : g.status === 'removed' ? ' bad' : ' plain' %>"><%= g.status.charAt(0).toUpperCase() + g.status.slice(1) %></span></div>
+    <div class="small muted"><%= g.trade %> · <%= g.town %>, <%= g.province %> · posted by <%= g.full_name %> (<%= g.role %>) · <%= g.quotes %> <%= g.quotes === 1 ? 'quote' : 'quotes' %></div>
+    <div><% if (g.status === 'removed') { %><form method="post" action="/admin/gigs/<%= g.id %>/restore" class="inline"><%- include('../partials/csrf') %><button class="btn small" type="submit">Restore</button></form>
+      <% } else { %><form method="post" action="/admin/gigs/<%= g.id %>/remove" class="inline"><%- include('../partials/csrf') %><button class="btn small danger" type="submit">Remove</button></form><% } %></div></div>
+<% }); %></div><% } else { %><div class="card empty">No gigs yet.</div><% } %>
+<h1>Tradespeople</h1>
+<p class="small muted">A profile is listed when it has a trade, a town and a phone number. Suspend a profile to hide it and stop it quoting.</p>
+<% if (people.length) { %><div class="list"><% people.forEach(function (p) { %>
+  <div class="card stack"><div class="row between start"><h3><a href="/trades/<%= p.id %>"><%= p.full_name %></a></h3><span class="pill<%= p.suspended ? ' bad' : p.complete ? '' : ' warn' %>"><%= p.suspended ? 'Suspended' : p.complete ? 'Listed' : 'Not listed yet' %></span></div>
+    <div class="small muted"><%= p.trades.join(', ') || 'No trade chosen' %> · <%= p.town || 'No town' %> · <%= p.phone ? U.phoneShow(p.phone) : 'No phone' %> · <%= p.work_count %> <%= p.work_count === 1 ? 'job' : 'jobs' %> shown</div>
+    <div><form method="post" action="/admin/trades/<%= p.id %>/<%= p.suspended ? 'restore' : 'suspend' %>" class="inline"><%- include('../partials/csrf') %><button class="btn small<%= p.suspended ? '' : ' danger' %>" type="submit"><%= p.suspended ? 'Restore' : 'Suspend' %></button></form></div></div>
+<% }); %></div><% } else { %><div class="card empty">No tradespeople yet.</div><% } %>

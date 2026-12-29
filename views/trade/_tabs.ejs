@@ -1,0 +1,7 @@
+<h1><%= user.full_name %></h1>
+<div class="tabs" role="navigation" aria-label="My tradesperson pages">
+  <a href="/trade"<%- tab === 'profile' ? ' aria-current="page"' : '' %>>Profile</a>
+  <a href="/trade/work"<%- tab === 'work' ? ' aria-current="page"' : '' %>>Work I have done</a>
+  <a href="/trade/requests"<%- tab === 'requests' ? ' aria-current="page"' : '' %>>Requests<%= waiting ? ' (' + waiting + ')' : '' %></a>
+  <a href="/trade/quotes"<%- tab === 'quotes' ? ' aria-current="page"' : '' %>>My quotes</a>
+</div>
